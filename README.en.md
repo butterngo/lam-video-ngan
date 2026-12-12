@@ -29,7 +29,7 @@ TikTok / Reels safe zone.
 Needs Node 20+ and ffmpeg + ffprobe on your PATH.
 
 ```
-git clone <this repo> ~/.claude/skills/lam-video-ngan     # or any folder; the repo root is the skill
+git clone https://github.com/butterngo/lam-video-ngan ~/.claude/skills/lam-video-ngan     # or any folder; the repo root is the skill
 cd ~/.claude/skills/lam-video-ngan
 npm run setup                                          # template dependencies + the voice library
 cp agents/video-reviewer.md ~/.claude/agents/          # the independent reviewer (optional but recommended)

@@ -102,14 +102,13 @@ Theo tài liệu, skill cá nhân nằm ở `~/.claude/skills/<tên-skill>/SKILL
 Ở đây `~` là thư mục người dùng của bạn. Repo này chính là thư mục skill (có sẵn `SKILL.md` ở gốc),
 nên chỉ cần tải về đúng chỗ đó. Gõ các lệnh dưới đây trong terminal (thoát Claude Code trước bằng `exit`, hoặc mở thêm một cửa sổ terminal).
 
-Repo này hiện chưa có địa chỉ công khai. Bạn có thể nhận nó dưới dạng một thư mục (hoặc địa chỉ git) từ người chia sẻ.
-Dưới đây `<địa-chỉ-repo>` là địa chỉ git đó; nếu bạn đã có sẵn thư mục, chỉ cần chép nguyên thư mục vào đúng chỗ ở bước 3a.
+Địa chỉ repo: https://github.com/butterngo/lam-video-ngan
 
 ### Windows (PowerShell)
 
 ```powershell
 # 3a. Tải skill vào thư mục skill cá nhân
-git clone <địa-chỉ-repo> "$HOME\.claude\skills\lam-video-ngan"
+git clone https://github.com/butterngo/lam-video-ngan "$HOME\.claude\skills\lam-video-ngan"
 
 # 3b. Cài thư viện dựng video (lệnh này tự cài cả phần template)
 cd "$HOME\.claude\skills\lam-video-ngan"
@@ -124,7 +123,7 @@ Copy-Item agents\video-reviewer.md "$HOME\.claude\agents\"
 
 ```bash
 # 3a. Tải skill vào thư mục skill cá nhân
-git clone <địa-chỉ-repo> ~/.claude/skills/lam-video-ngan
+git clone https://github.com/butterngo/lam-video-ngan ~/.claude/skills/lam-video-ngan
 
 # 3b. Cài thư viện dựng video
 cd ~/.claude/skills/lam-video-ngan
