@@ -37,6 +37,10 @@ cp agents/video-reviewer.md ~/.claude/agents/          # the independent reviewe
 
 The first render downloads Remotion's headless Chrome (about 130 MB).
 
+## Claude Desktop (no terminal)
+
+The Code tab in Claude Desktop runs Claude Code; a Local session loads skills from `~/.claude/skills` (https://code.claude.com/docs/en/desktop). On Windows, put Node.js and ffmpeg on the Windows PATH (Desktop does not read PowerShell profiles) and restart the app. Uploading this skill to the claude.ai chat does not work (30 MB file limit, no ffmpeg, restricted network). See the Vietnamese README for step-by-step instructions.
+
 ## Use
 
 In Claude Code: "make a short about <pain>" or `/lam-video-ngan`. The agent walks the steps in

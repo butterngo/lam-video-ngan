@@ -94,6 +94,27 @@ Khi Claude hỏi quyền tạo hoặc sửa file, nhấn Enter để chọn **Ye
 Mẹo: nên tạo sẵn một thư mục riêng cho video (ví dụ `video-cua-toi`), mở terminal rồi `cd` vào đó trước khi gõ `claude`.
 Video sẽ được lưu trong thư mục này.
 
+### Cách khác: dùng Claude Desktop, không cần terminal
+
+Ứng dụng Claude Desktop (Windows 11 và macOS) có tab **Code**, chính là Claude Code bên trong app.
+Theo tài liệu, phiên **Local** chạy trên máy bạn và tự nhận skill trong thư mục `~/.claude/skills`, giống hệt bản terminal.
+
+1. Tải và cài Claude Desktop (link tải có trong tài liệu: https://code.claude.com/docs/en/desktop), đăng nhập.
+2. Bấm tab **Code**, chọn phiên **Local**, chọn thư mục để lưu video (ví dụ `video-cua-toi`).
+3. Cài Node.js, ffmpeg và git (mục "Bạn cần gì trước"). Trên Windows: Claude Desktop **không đọc cấu hình PowerShell**,
+   nên phải thêm Node.js và ffmpeg vào biến môi trường PATH của Windows (Settings → System → About → Advanced system settings
+   → Environment Variables), rồi **tắt hẳn** Claude Desktop và mở lại.
+4. Cài skill: không cần mở terminal, bạn nhắn thẳng trong tab Code, ví dụ:
+   `Cài skill từ https://github.com/butterngo/lam-video-ngan vào thư mục skill cá nhân ~/.claude/skills/lam-video-ngan rồi chạy npm run setup trong đó`.
+   Claude sẽ xin phép trước khi chạy từng lệnh, bạn đọc rồi bấm cho phép.
+5. Kiểm tra bằng `/skills` (Bước 4) và dùng như Bước 5.
+
+Lưu ý:
+- Để chế độ quyền ở **Manual** hoặc **Accept edits** (Claude hỏi trước khi chạy lệnh). Đừng dùng chế độ bỏ qua quyền.
+- **Không** dùng được bằng cách tải skill lên phần chat thường (claude.ai hoặc tab Chat): phần đó chạy trong máy ảo của
+  Anthropic, giới hạn file 30 MB, không có ffmpeg và mạng bị giới hạn nên giọng đọc miễn phí không chạy.
+- Tài liệu chưa ghi rõ gói Free có dùng được tab Code hay không. Hãy mở tab Code trong app để xem tài khoản của bạn có được không.
+
 ---
 
 ## Bước 3: Cài skill
@@ -261,3 +282,6 @@ Các bước cài đặt và dùng Claude Code ở trên dựa trên tài liệu
 - Hướng dẫn terminal cho người mới: https://code.claude.com/docs/en/terminal-guide
 - Skill (vị trí thư mục, cách gọi, `/skills`, `/reload-skills`): https://code.claude.com/docs/en/skills
 - Xử lý lỗi cài đặt: https://code.claude.com/docs/en/troubleshoot-install.md
+- Claude Desktop (tab Code, phiên Local, PATH trên Windows): https://code.claude.com/docs/en/desktop
+- Skill trong phần chat claude.ai: https://support.claude.com/en/articles/12512180-using-skills-in-claude
+- Giới hạn máy ảo của phần chat (mạng, 30 MB): https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude
