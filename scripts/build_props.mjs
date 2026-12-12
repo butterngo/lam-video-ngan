@@ -1,6 +1,6 @@
 // Turns a script file plus the voiced passages into what the renderer needs:
 //   <work>/narration.wav   the passages joined with short gaps, loudness-normalised
-//   <work>/props.json      the input of the ShortsmithChannel composition (template/src/types.ts)
+//   <work>/props.json      the input of the LamVideoNganChannel composition (template/src/types.ts)
 //
 //   node scripts/build_props.mjs <script.json> <work-dir> [--max-spoken 45] [--theme dark]
 //

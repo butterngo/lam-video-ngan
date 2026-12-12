@@ -26,7 +26,7 @@ mkdirSync(dirname(out), { recursive: true });
 
 let last = -1;
 const serveUrl = await bundle({ entryPoint: join(root, "src", "index.ts"), rootDir: root, publicDir });
-const composition = await selectComposition({ serveUrl, id: "ShortsmithChannel", inputProps: props });
+const composition = await selectComposition({ serveUrl, id: "LamVideoNganChannel", inputProps: props });
 await renderMedia({
   composition, serveUrl, codec: "h264", pixelFormat: "yuv420p", colorSpace: "bt709", outputLocation: out, inputProps: props,
   onProgress: ({ progress }) => { const p = Math.floor(progress * 10); if (p !== last) { last = p; process.stdout.write(`render ${p * 10}%\n`); } },

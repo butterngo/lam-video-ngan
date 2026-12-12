@@ -52,12 +52,12 @@ const Sheet: React.FC = () => {
   );
 };
 
-const EMPTY: ChannelProps = { width: 1080, height: 1920, fps: 30, durationSec: 3, audio: null, safe: SAFE_916, scenes: [{ index: 0, from: 0, to: 3, scene: "slide", kind: "title", text: "shortsmith", words: [] }] };
+const EMPTY: ChannelProps = { width: 1080, height: 1920, fps: 30, durationSec: 3, audio: null, safe: SAFE_916, scenes: [{ index: 0, from: 0, to: 3, scene: "slide", kind: "title", text: "lam-video-ngan", words: [] }] };
 
 export const Root: React.FC = () => (
   <>
     <Composition
-      id="ShortsmithChannel"
+      id="LamVideoNganChannel"
       component={Channel as unknown as React.FC<Record<string, unknown>>}
       width={1080}
       height={1920}

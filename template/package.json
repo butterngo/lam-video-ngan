@@ -1,8 +1,8 @@
 {
-  "name": "shortsmith-template",
+  "name": "lam-video-ngan-template",
   "version": "0.1.0",
   "private": true,
-  "description": "The Remotion template shortsmith renders: 1080x1920 shorts with a TikTok / Reels safe zone, dark theme and diagram-first scene kinds.",
+  "description": "The Remotion template lam-video-ngan renders: 1080x1920 shorts with a TikTok / Reels safe zone, dark theme and diagram-first scene kinds.",
   "type": "module",
   "scripts": {
     "frame-check": "node tools/frame-check.mjs"

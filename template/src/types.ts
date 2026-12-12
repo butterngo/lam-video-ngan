@@ -1,4 +1,4 @@
-// The input of the ShortsmithChannel composition. scripts/build_props.mjs builds it from a script
+// The input of the LamVideoNganChannel composition. scripts/build_props.mjs builds it from a script
 // (the agent never writes TSX).
 // Times are seconds on the video's clock unless a field says "from the scene's start".
 
@@ -207,7 +207,7 @@ export interface ChannelProps {
   // Show the phrase's words still to come in grey.
   lookahead?: boolean;
   // Frame-check mode: draws the TikTok / Reels UI mock and the safe box, outlines every text box,
-  // and logs the boxes ("SHORTSMITH_BOXES <json>") for tools/frame-check.mjs.
+  // and logs the boxes ("LVN_BOXES <json>") for tools/frame-check.mjs.
   check?: boolean;
 }
 

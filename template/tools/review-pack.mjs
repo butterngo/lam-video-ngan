@@ -12,7 +12,7 @@
 // --stage defaults to draft. The pack folder defaults to
 // ./out/review/<name>/<stage>/ (name = the video's or the main file's base name).
 // Needs ffmpeg and ffprobe (PATH, or FFMPEG / FFPROBE). The transcript needs whisper-cli and a
-// ggml model: --whisper / SHORTSMITH_WHISPER and --whisper-model / SHORTSMITH_WHISPER_MODEL (default
+// ggml model: --whisper / LVN_WHISPER and --whisper-model / LVN_WHISPER_MODEL (default
 // ./models/ggml-small-q5_1.bin, a whisper.cpp model you download yourself).
 // Exits 0 when the pack is written, 2 when it could not be.
 import { execFileSync, spawnSync } from "node:child_process";
@@ -218,10 +218,10 @@ export function transcriptOf(json, lagSec = 0.09) {
 }
 
 function whisperPaths(opts) {
-  const bin = opts.whisper ?? process.env.SHORTSMITH_WHISPER;
-  const model = opts.whisperModel ?? process.env.SHORTSMITH_WHISPER_MODEL ?? join(process.cwd(), "models", "ggml-small-q5_1.bin");
-  if (!bin || !existsSync(bin)) throw new Error("whisper-cli not found: pass --whisper <whisper-cli.exe> or set SHORTSMITH_WHISPER (or --no-transcript)");
-  if (!existsSync(model)) throw new Error(`whisper model not found at ${model}: pass --whisper-model or set SHORTSMITH_WHISPER_MODEL (or --no-transcript)`);
+  const bin = opts.whisper ?? process.env.LVN_WHISPER;
+  const model = opts.whisperModel ?? process.env.LVN_WHISPER_MODEL ?? join(process.cwd(), "models", "ggml-small-q5_1.bin");
+  if (!bin || !existsSync(bin)) throw new Error("whisper-cli not found: pass --whisper <whisper-cli.exe> or set LVN_WHISPER (or --no-transcript)");
+  if (!existsSync(model)) throw new Error(`whisper model not found at ${model}: pass --whisper-model or set LVN_WHISPER_MODEL (or --no-transcript)`);
   return { bin, model };
 }
 
@@ -301,7 +301,7 @@ export async function buildPack(opts) {
   const outDir = resolve(opts.out ?? defaultOut(stage, main));
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
-  const scratch = mkdtempSync(join(tmpdir(), "shortsmith-review-"));
+  const scratch = mkdtempSync(join(tmpdir(), "lam-video-ngan-review-"));
   const { markdown, items } = stageRubric(readFileSync(RUBRIC, "utf8"), stage);
   writeFileSync(join(outDir, "rubric.md"), markdown);
   const pack = { stage, created: new Date().toISOString(), rubric: "rubric.md", items, inputs: {}, notes: [] };

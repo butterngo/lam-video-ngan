@@ -6,7 +6,7 @@
 //   node tools/frame-check.mjs <props.json> <outDir> [--public <dir>]
 //   node tools/frame-check.mjs --layout <report.json>    (the rules on a saved layout report)
 //
-// props.json is the ShortsmithChannel input (scripts/build_props.mjs writes it as
+// props.json is the LamVideoNganChannel input (scripts/build_props.mjs writes it as
 // <video>.props.json, with its public folder in <video>.public/). Without --public the folder
 // "<props minus .props.json>.public" is used when it exists, else the template's own public/.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -93,7 +93,7 @@ export async function frameCheck(propsPath, outDir, opts = {}) {
   mkdirSync(outDir, { recursive: true });
   const serveUrl = await bundle({ entryPoint: join(root, "src", "index.ts"), rootDir: root, publicDir });
   const inputProps = { ...props, check: true };
-  const composition = await selectComposition({ serveUrl, id: "ShortsmithChannel", inputProps });
+  const composition = await selectComposition({ serveUrl, id: "LamVideoNganChannel", inputProps });
   const scenes = [];
   for (const s of props.scenes) {
     const frame = Math.min(composition.durationInFrames - 1, checkFrame(s, props.fps));
@@ -107,7 +107,7 @@ export async function frameCheck(propsPath, outDir, opts = {}) {
       inputProps,
       imageFormat: "png",
       onBrowserLog: (log) => {
-        const m = /SHORTSMITH_BOXES (.*)$/.exec(log.text);
+        const m = /LVN_BOXES (.*)$/.exec(log.text);
         if (m) report = JSON.parse(m[1]);
       },
     });

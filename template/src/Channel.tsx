@@ -254,7 +254,7 @@ function Probe({ safe, width, height }: { safe: Safe; width: number; height: num
       // text sits inside a layout primitive, not at a scene's own x / y.
       found.push({ box: el.getAttribute("data-box") ?? "?", x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), layout: !!el.parentElement?.closest("[data-layout]"), px: Math.round(parseFloat(getComputedStyle(el).fontSize) || 0) });
     });
-    console.log(`SHORTSMITH_BOXES ${JSON.stringify({ frame, width, height, safe, boxes: found, layout: layoutData(width, height, safe) })}`);
+    console.log(`LVN_BOXES ${JSON.stringify({ frame, width, height, safe, boxes: found, layout: layoutData(width, height, safe) })}`);
     setBoxes(found);
   }, [frame]);
   const inside = (b: CheckBox) => b.x >= safe.left && b.y >= safe.top && b.x + b.w <= width - safe.right && b.y + b.h <= height - safe.bottom;
@@ -277,7 +277,7 @@ export function UiMock({ safe, width, height }: { safe: Safe; width: number; hei
       <div style={{ position: "absolute", left: width - safe.right, top: safe.top, width: safe.right, height: height - safe.top - safe.bottom, background: shade }} />
       {["♥ 12K", "💬 340", "🔖 1K", "↗ 98"].map((s, i) => label(s, { left: width - safe.right + 14, top: 820 + i * 150, fontSize: 34 }))}
       <div style={{ position: "absolute", left: 0, top: height - safe.bottom, width, height: safe.bottom, background: shade }} />
-      {label("@yourhandle · shortsmith", { left: 40, top: height - safe.bottom + 40, fontSize: 38 })}
+      {label("@yourhandle · lam-video-ngan", { left: 40, top: height - safe.bottom + 40, fontSize: 38 })}
       {label("Chú thích bài đăng… #caption #hashtags", { left: 40, top: height - safe.bottom + 100, fontSize: 34, fontWeight: 500 })}
       {label("♫ âm thanh gốc", { left: 40, top: height - safe.bottom + 170, fontSize: 30, fontWeight: 500 })}
       {label("Tìm kiếm · Quảng bá", { left: 40, top: height - 110, fontSize: 30, fontWeight: 500 })}

@@ -1,4 +1,6 @@
-# shortsmith
+# lam-video-ngan
+
+> **About the name:** `lam-video-ngan` = *làm video ngắn* (Vietnamese for "make short videos").
 
 A [Claude Code](https://claude.com/claude-code) skill that builds **pain-first short vertical
 videos** (TikTok / Reels / Shorts, 1080x1920, at most 45 s) from an idea to a checked MP4 and
@@ -25,8 +27,8 @@ TikTok / Reels safe zone.
 Needs Node 20+ and ffmpeg + ffprobe on your PATH.
 
 ```
-git clone <this repo> ~/.claude/skills/shortsmith     # or any folder; the repo root is the skill
-cd ~/.claude/skills/shortsmith
+git clone <this repo> ~/.claude/skills/lam-video-ngan     # or any folder; the repo root is the skill
+cd ~/.claude/skills/lam-video-ngan
 npm run setup                                          # template dependencies + the voice library
 cp agents/video-reviewer.md ~/.claude/agents/          # the independent reviewer (optional but recommended)
 ```
@@ -35,7 +37,7 @@ The first render downloads Remotion's headless Chrome (about 130 MB).
 
 ## Use
 
-In Claude Code: "make a short about <pain>" or `/shortsmith`. The agent walks the steps in
+In Claude Code: "make a short about <pain>" or `/lam-video-ngan`. The agent walks the steps in
 `SKILL.md`. The mechanical part also runs on its own:
 
 ```
@@ -68,9 +70,9 @@ Keys are read only from the environment. Never put one in a file.
 | `ELEVENLABS_API_KEY` | `scripts/tts_elevenlabs.mjs` | your ElevenLabs key (optional) |
 | `ELEVENLABS_VOICE_ID` | same | the voice id (or `--voice`) |
 | `ELEVENLABS_MODEL` | same | default `eleven_multilingual_v2` |
-| `SHORTSMITH_EDGE_VOICE` | `scripts/tts_edge.mjs` | default Edge voice name |
+| `LVN_EDGE_VOICE` | `scripts/tts_edge.mjs` | default Edge voice name |
 | `FFMPEG`, `FFPROBE` | scripts, review pack | paths when not on PATH |
-| `SHORTSMITH_WHISPER`, `SHORTSMITH_WHISPER_MODEL` | `template/tools/review-pack.mjs` | whisper.cpp binary and ggml model for the reviewer's transcript (or pass `--no-transcript`) |
+| `LVN_WHISPER`, `LVN_WHISPER_MODEL` | `template/tools/review-pack.mjs` | whisper.cpp binary and ggml model for the reviewer's transcript (or pass `--no-transcript`) |
 
 ## What is in the repo
 

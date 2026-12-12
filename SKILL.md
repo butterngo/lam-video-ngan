@@ -1,9 +1,9 @@
 ---
-name: shortsmith
-description: Build a pain-first short vertical video (TikTok / Reels / Shorts, 1080x1920, at most 45 s) from an idea to a checked MP4 and captions. Starts from the viewer's pain with evidence, scores a value gate, writes the script, renders it with Remotion + ffmpeg and a free or paid voice, checks the safe zone, and sends it through an independent reviewer. Use when asked to "make a short", "make a video about <pain>", "turn this tip into a reel", or "/shortsmith".
+name: lam-video-ngan
+description: Build a pain-first short vertical video (TikTok / Reels / Shorts, 1080x1920, at most 45 s) from an idea to a checked MP4 and captions. Starts from the viewer's pain with evidence, scores a value gate, writes the script, renders it with Remotion + ffmpeg and a free or paid voice, checks the safe zone, and sends it through an independent reviewer. Use when asked to "make a short", "make a video about <pain>", "turn this tip into a reel", or "/lam-video-ngan".
 ---
 
-# shortsmith
+# lam-video-ngan
 
 One short video, built the same way every time. The agent does the thinking steps (1-5, 8-10);
 the scripts do the mechanical ones (6-7). Nothing is built until the value gate passes, and

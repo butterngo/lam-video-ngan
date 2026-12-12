@@ -20,7 +20,7 @@ export async function stills(propsPath, outDir, moments, opts = {}) {
   mkdirSync(outDir, { recursive: true });
   const serveUrl = await bundle({ entryPoint: join(root, "src", "index.ts"), rootDir: root, publicDir });
   const inputProps = { ...props, check: false };
-  const composition = await selectComposition({ serveUrl, id: "ShortsmithChannel", inputProps });
+  const composition = await selectComposition({ serveUrl, id: "LamVideoNganChannel", inputProps });
   const out = [];
   for (const m of moments) {
     const frame = Math.min(composition.durationInFrames - 1, Math.max(0, Math.round(m.sec * props.fps)));

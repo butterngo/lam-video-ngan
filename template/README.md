@@ -1,6 +1,6 @@
-# shortsmith template
+# lam-video-ngan template
 
-The Remotion project that draws the video: composition `ShortsmithChannel`, 1080x1920, 30 fps.
+The Remotion project that draws the video: composition `LamVideoNganChannel`, 1080x1920, 30 fps.
 
 - Input: `props.json` as written by `scripts/build_props.mjs` (type `ChannelProps` in `src/types.ts`).
 - Scene kinds: `title`, `list`, `number`, `quote`, `diagram`, `source`, `cta`, `photo` / `shot`

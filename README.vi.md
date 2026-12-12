@@ -1,4 +1,6 @@
-# shortsmith
+# lam-video-ngan
+
+> **Về cái tên:** `lam-video-ngan` = *làm video ngắn* (make short videos).
 
 Một skill cho [Claude Code](https://claude.com/claude-code) để làm **video ngắn dọc bắt đầu từ nỗi
 đau của người xem** (TikTok / Reels / Shorts, 1080x1920, tối đa 45 giây): từ ý tưởng đến file MP4
@@ -25,8 +27,8 @@ TikTok / Reels.
 Cần Node 20+ và ffmpeg + ffprobe trong PATH.
 
 ```
-git clone <repo này> ~/.claude/skills/shortsmith      # hoặc thư mục bất kỳ; gốc repo chính là skill
-cd ~/.claude/skills/shortsmith
+git clone <repo này> ~/.claude/skills/lam-video-ngan      # hoặc thư mục bất kỳ; gốc repo chính là skill
+cd ~/.claude/skills/lam-video-ngan
 npm run setup                                          # cài thư viện của template và giọng đọc
 cp agents/video-reviewer.md ~/.claude/agents/          # người duyệt độc lập (nên có)
 ```
@@ -35,7 +37,7 @@ Lần render đầu sẽ tải Chrome headless của Remotion (khoảng 130 MB).
 
 ## Cách dùng
 
-Trong Claude Code: "làm video ngắn về <nỗi đau>" hoặc `/shortsmith`. Agent đi theo các bước trong
+Trong Claude Code: "làm video ngắn về <nỗi đau>" hoặc `/lam-video-ngan`. Agent đi theo các bước trong
 `SKILL.md`. Phần cơ khí cũng chạy riêng được:
 
 ```
@@ -68,9 +70,9 @@ Key chỉ được đọc từ biến môi trường. Không bao giờ ghi key v
 | `ELEVENLABS_API_KEY` | `scripts/tts_elevenlabs.mjs` | key ElevenLabs của bạn (tùy chọn) |
 | `ELEVENLABS_VOICE_ID` | như trên | id giọng (hoặc `--voice`) |
 | `ELEVENLABS_MODEL` | như trên | mặc định `eleven_multilingual_v2` |
-| `SHORTSMITH_EDGE_VOICE` | `scripts/tts_edge.mjs` | tên giọng Edge mặc định |
+| `LVN_EDGE_VOICE` | `scripts/tts_edge.mjs` | tên giọng Edge mặc định |
 | `FFMPEG`, `FFPROBE` | script, gói duyệt | đường dẫn nếu không có trong PATH |
-| `SHORTSMITH_WHISPER`, `SHORTSMITH_WHISPER_MODEL` | `template/tools/review-pack.mjs` | file chạy whisper.cpp và model ggml để lấy bản ghi lời cho người duyệt (hoặc dùng `--no-transcript`) |
+| `LVN_WHISPER`, `LVN_WHISPER_MODEL` | `template/tools/review-pack.mjs` | file chạy whisper.cpp và model ggml để lấy bản ghi lời cho người duyệt (hoặc dùng `--no-transcript`) |
 
 ## Trong repo có gì
 

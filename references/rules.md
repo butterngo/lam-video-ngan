@@ -1,6 +1,6 @@
 # House rules (the defaults)
 
-These are the defaults shortsmith ships with. They come from a creator who made many shorts and
+These are the defaults lam-video-ngan ships with. They come from a creator who made many shorts and
 watched what viewers skipped. Change them in your fork, but change them on purpose: every gate
 and rubric item refers to them.
 

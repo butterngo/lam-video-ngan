@@ -170,7 +170,7 @@ voice swap of an approved draft; judge that nothing else drifted.
 - `final.visual_same` — Side-by-side frames show the same scenes, text and order; only timing
   shifts that follow the new voice.
 - `final.pronunciation` — Words are heard as the pronunciation table says for the final voice.
-- `final.loudness` — Integrated loudness −16 LUFS ± 1.5 and true peak ≤ −1 dBTP (shortsmith's
+- `final.loudness` — Integrated loudness −16 LUFS ± 1.5 and true peak ≤ −1 dBTP (lam-video-ngan's
   narration target).
 - `final.captions` — Captions present for each platform the owner posts to, each names
   the pain in its first line, carries no confidential data and no claim the video does not

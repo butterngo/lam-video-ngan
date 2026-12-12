@@ -25,7 +25,7 @@ if (args[0] === "--voices") {
   process.exit(0);
 }
 
-const voice = opt("voice", process.env.SHORTSMITH_EDGE_VOICE || "vi-VN-NamMinhNeural");
+const voice = opt("voice", process.env.LVN_EDGE_VOICE || "vi-VN-NamMinhNeural");
 const rate = Number(opt("rate", "0"));
 const forceEstimate = args.includes("--estimate") && args.splice(args.indexOf("--estimate"), 1).length > 0;
 const [textFile, out] = args;
