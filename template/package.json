@@ -1,0 +1,17 @@
+{
+  "name": "shortsmith-template",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Remotion template shortsmith renders: 1080x1920 shorts with a TikTok / Reels safe zone, dark theme and diagram-first scene kinds.",
+  "type": "module",
+  "scripts": {
+    "frame-check": "node tools/frame-check.mjs"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.549",
+    "@remotion/renderer": "4.0.549",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.549"
+  }
+}

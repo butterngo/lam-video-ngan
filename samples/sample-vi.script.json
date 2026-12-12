@@ -1,0 +1,44 @@
+{
+  "title": "AI trả lời dài dòng",
+  "language": "vi",
+  "theme": "dark",
+  "voice": { "engine": "edge", "name": "vi-VN-NamMinhNeural", "rate": 0 },
+  "scenes": [
+    {
+      "text": "AI trả lời dài dòng, bạn phải đọc cả đoạn mới thấy ý chính.",
+      "kind": "compare",
+      "title": "Ý chính nằm cuối đoạn",
+      "hi": "cuối đoạn",
+      "tone": "warn",
+      "link": "vs",
+      "emoji": "high_voltage",
+      "nodes": [
+        { "text": "Trả lời dài", "emoji": "scroll", "color": "red", "cue": "dài", "sub": "MẤT THỜI GIAN", "subCue": "đọc", "bad": true },
+        { "text": "Trả lời ngắn", "emoji": "check_mark_button", "color": "white", "sub": "?" }
+      ],
+      "chips": [{ "text": "đọc cả đoạn", "color": "red", "cue": "cả" }]
+    },
+    {
+      "text": "Hãy bắt nó trả lời theo khuôn: kết luận trước, lý do sau, tối đa ba dòng.",
+      "kind": "metaphor",
+      "emoji": "memo",
+      "title": "Kết luận trước, lý do sau",
+      "hi": "kết luận trước",
+      "nodes": [
+        { "text": "Kết luận", "emoji": "check_mark_button", "color": "blue", "cue": "kết" },
+        { "text": "Lý do", "emoji": "light_bulb", "color": "purple", "cue": "lý" }
+      ],
+      "chips": [{ "text": "tối đa ba dòng", "color": "white", "cue": "tối" }]
+    },
+    {
+      "text": "Sao chép dòng này rồi lưu video lại: trả lời tối đa ba dòng, kết luận đứng đầu.",
+      "kind": "cta",
+      "title": "Lưu dòng này",
+      "hi": "Lưu",
+      "emoji": "memo",
+      "tone": "good",
+      "chips": [{ "text": "Tối đa 3 dòng, kết luận trước", "color": "orange", "cue": "Sao" }]
+    }
+  ],
+  "takeaway": "Trả lời tối đa ba dòng, kết luận đứng đầu."
+}

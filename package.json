@@ -1,0 +1,16 @@
+{
+  "name": "shortsmith",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A Claude Code skill that builds pain-first short vertical videos.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "setup": "npm install --prefix template && npm install",
+    "render:sample": "node scripts/make-video.mjs samples/sample.script.json out/sample",
+    "frame-check": "node template/tools/frame-check.mjs"
+  },
+  "dependencies": {
+    "msedge-tts": "2.1.1"
+  }
+}

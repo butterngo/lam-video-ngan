@@ -1,0 +1,47 @@
+{
+  "title": "Your AI forgets your rules",
+  "language": "en",
+  "theme": "dark",
+  "voice": { "engine": "edge", "name": "en-US-AndrewNeural", "rate": 0 },
+  "scenes": [
+    {
+      "text": "Your AI forgets your rules in every new chat. Same mistake, again.",
+      "kind": "compare",
+      "title": "Same mistake, every chat",
+      "hi": "every chat",
+      "tone": "warn",
+      "link": "vs",
+      "emoji": "high_voltage",
+      "nodes": [
+        { "text": "New chat", "emoji": "robot", "color": "red", "cue": "forgets", "sub": "RULES GONE", "subCue": "rules", "bad": true },
+        { "text": "Rules file", "emoji": "memo", "color": "white", "sub": "?" }
+      ],
+      "chips": [{ "text": "you repeat yourself", "color": "red", "cue": "again" }]
+    },
+    {
+      "text": "Fix it once. Write your rules in one file that the AI reads first, every time.",
+      "kind": "metaphor",
+      "emoji": "light_bulb",
+      "title": "One file, read first",
+      "hi": "read first",
+      "nodes": [
+        { "text": "Your rules", "emoji": "scroll", "color": "blue", "cue": "rules" },
+        { "text": "AI reads it first", "emoji": "robot", "color": "purple", "cue": "reads" }
+      ],
+      "chips": [{ "text": "every time", "color": "white", "cue": "every" }]
+    },
+    {
+      "text": "Copy this line, then save the video: always follow my rules file first.",
+      "kind": "cta",
+      "title": "Save this line",
+      "hi": "Save",
+      "emoji": "memo",
+      "tone": "good",
+      "chips": [{ "text": "Always follow my rules file first", "color": "orange", "cue": "Copy" }]
+    }
+  ],
+  "takeaway": "Always follow my rules file first.",
+  "captions": {
+    "main": "Your AI forgets your rules every new chat. Copy this one line into a rules file and it stops. Save it for your next chat."
+  }
+}
