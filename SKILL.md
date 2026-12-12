@@ -5,7 +5,7 @@ description: Build a pain-first short vertical video (TikTok / Reels / Shorts, 1
 
 # lam-video-ngan
 
-One short video, built the same way every time. The agent does the thinking steps (1-5, 8-10);
+One short video, built the same way every time. The agent does the thinking steps (1-5, 8-10); step 0 checks the machine first;
 the scripts do the mechanical ones (6-7). Nothing is built until the value gate passes, and
 nothing is published until the owner says so.
 
@@ -35,6 +35,27 @@ Full text and the reasons: `references/rules.md`.
 
 ## Steps (in order; each names its file)
 
+0. **Kiểm tra môi trường (environment check). Always first, before anything else.** The user may be
+   a non-developer on Claude Desktop (Code tab) who has never used a terminal. Run
+   `node scripts/check-env.mjs` from this skill's folder (`npm run check`); it checks node (20+), npm,
+   git, ffmpeg, ffprobe and the installed `node_modules` (voice library and `template/`), prints
+   PASS / FAIL per tool with a hint for the OS (`win32` or `darwin`), and exits 1 if anything is
+   missing. Then:
+   - All PASS: say so in one line and continue to step 1.
+   - Missing `node_modules`: run `npm run setup` in this folder (ask first, it downloads packages).
+   - A tool is missing: explain in plain Vietnamese what it is and how to install it for THIS OS
+     (Windows: `winget install OpenJS.NodeJS.LTS`, `winget install Git.Git`, `winget install Gyan.FFmpeg`;
+     macOS: Node.js `.pkg` from nodejs.org or `brew install node`, `xcode-select --install`,
+     `brew install ffmpeg`, which needs Homebrew from brew.sh). **Show the exact command and run it
+     only after the user says yes.** Never install silently, never use `sudo`, never use a
+     permission-bypass mode.
+   - After any install that changes PATH, tell the user: quit Claude Desktop completely (Windows:
+     tray icon, right-click, Quit; macOS: Cmd+Q) and reopen it, then ask you to check again.
+     Desktop only picks up the new PATH when it restarts
+     (https://code.claude.com/docs/en/desktop, "Session not finding installed tools").
+   - If a tool is installed but the check still fails, see README "Lỗi thường gặp" (PATH, `FFMPEG` /
+     `FFPROBE` variables).
+   Do not start step 1 until every line is PASS.
 1. **Pain.** Find the viewer's specific pain with evidence it is real and how often it appears
    (comments, posts, questions). Browsing a social site needs the owner's explicit yes first.
    -> `references/pain-research.md` (what to record, how to rank, the research file to write).
