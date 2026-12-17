@@ -1,0 +1,15 @@
+{
+  "title": "Mẹo trả lời ngắn gọn",
+  "theme": "dark",
+  "voice": false,
+  "crf": 24,
+  "scenes": [
+    { "template": "word-rise", "dur": 4, "params": { "text": "AI trả lời *dài dòng*?", "sub": "Sửa trong một câu" } },
+    { "template": "before-after", "dur": 8, "params": {
+      "title": "Câu lệnh *tốt hơn*",
+      "before": { "head": "Trước", "items": [ { "text": "Đọc cả đoạn mới thấy ý" }, { "text": "Mất thời gian" } ] },
+      "after": { "head": "Sau", "items": [ { "text": "Kết luận đứng đầu" }, { "text": "Tối đa ba dòng" } ] },
+      "source": "Ví dụ minh hoạ" } },
+    { "template": "typewriter", "dur": 8, "params": { "lines": ["Trả lời tối đa ba dòng,", "kết luận đứng đầu."] } }
+  ]
+}

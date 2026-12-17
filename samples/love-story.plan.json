@@ -1,0 +1,12 @@
+{
+  "title": "Chuyện tình 50 năm",
+  "theme": "light",
+  "voice": false,
+  "crf": 24,
+  "scenes": [
+    { "template": "word-rise", "dur": 3.5, "params": { "kicker": "", "text": "Có một *câu chuyện* rất dài", "sub": "kể trong hai mươi giây" } },
+    { "template": "two-hearts", "dur": 6 },
+    { "template": "together-silhouettes", "dur": 8 },
+    { "template": "years-counter", "dur": 5 }
+  ]
+}

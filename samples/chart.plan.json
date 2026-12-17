@@ -1,0 +1,11 @@
+{
+  "title": "Video biểu đồ",
+  "theme": "dark",
+  "voice": false,
+  "crf": 24,
+  "scenes": [
+    { "template": "headline-slam", "dur": 3.5, "params": { "kicker": "SỐ LIỆU", "text": "Tiền đi *đâu* hết?", "sub": "Hai biểu đồ, mười giây" } },
+    { "template": "donut-split", "dur": 7 },
+    { "template": "bar-ranking", "dur": 7 }
+  ]
+}

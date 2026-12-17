@@ -1,0 +1,9 @@
+{
+  "title": "Quả địa cầu bay vào Việt Nam",
+  "theme": "dark",
+  "voice": false,
+  "crf": 24,
+  "scenes": [
+    { "template": "world-globe-zoom", "dur": 14 }
+  ]
+}
