@@ -26,14 +26,15 @@ copy is not saved.
 
 ## 4. Speak to the scroller
 
-Address "you" and their situation in their words (from the pain research). Do not lecture about
+Address "you" and their situation in their words (from the pain note). Do not lecture about
 the topic.
 
-## 5. Compare with 2-3 top videos before scripting
+## 5. Know what already exists, and say what is different
 
-Watch the top 2-3 videos on the same pain. Record link, length, hook, and what they miss. The
-script says what yours does differently (a better proof, a shorter path, a real before/after).
-If you have nothing different, pick another topic.
+Before scripting, ask the owner what already exists on this pain (videos, posts or guides they
+know, links they paste). The script says what yours does differently (a better proof, a shorter
+path, a real before/after). If you have nothing different, pick another topic. Never go browsing
+a social site for this.
 
 ## 6. One story, one tip, at most one number
 

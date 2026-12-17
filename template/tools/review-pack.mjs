@@ -6,7 +6,7 @@
 //   node tools/review-pack.mjs --stage draft <video.mp4> [--script <script.md>] [--reference <ref.mp4>]
 //        [--props <video.props.json>] [--every <sec>] [--voice <name>] [--out <dir>] [--no-transcript]
 //   node tools/review-pack.mjs --stage final <final.mp4> --draft <approved-draft.mp4> [--captions <file>]... [--out <dir>]
-//   node tools/review-pack.mjs --stage idea --idea <idea-card.md> --research <research.md> [--ledger <file>] [--in <file>]... [--out <dir>]
+//   node tools/review-pack.mjs --stage idea --idea <idea-card.md> --research <pain-note.md> [--ledger <file>] [--in <file>]... [--out <dir>]
 //   node tools/review-pack.mjs --stage script --script <script.md> [--idea <idea-card.md>] [--in <file>]... [--out <dir>]
 //
 // --stage defaults to draft. The pack folder defaults to
@@ -308,8 +308,8 @@ export async function buildPack(opts) {
   try {
     if (stage === "idea") {
       pack.inputs.ideaCard = copyInput(opts.idea, outDir, "inputs/idea-card.md");
-      if (opts.research) pack.inputs.research = copyInput(opts.research, outDir, "inputs/audience-research.md");
-      else pack.notes.push("no audience research file was given");
+      if (opts.research) pack.inputs.research = copyInput(opts.research, outDir, "inputs/pain-note.md");
+      else pack.notes.push("no pain note was given");
       const ledger = opts.ledger ?? (existsSync(DEFAULT_LEDGER) ? DEFAULT_LEDGER : null);
       if (ledger) pack.inputs.ledger = copyInput(ledger, outDir, "inputs/content-ledger.md");
       else pack.notes.push("no content ledger was found");

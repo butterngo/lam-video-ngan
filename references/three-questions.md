@@ -13,4 +13,4 @@ Answer all three in the idea card before scoring the gate.
    A low-reliability source never puts a number on screen. Your own first-hand experience counts
    as a source if you can show the before/after.
 3. **Why will people like it and follow?** The series promise, the recurring format, what the next
-   video gives. Include the 2-3 top competing videos you watched (links, what they miss).
+   video gives. Say what already exists on the topic (from what the owner knows or pastes) and what yours adds.

@@ -55,21 +55,17 @@ pack is `null` with the reason "not in the pack: …" — only when the pack rea
 - **Shorts (house defaults, `references/rules.md`):** the spoken length is at most 45 s (hard
   gate), one tip, one story, readable on a phone. The first spoken sentence names the pain or
   the benefit (no recap, no "what is X", no logo intro). One copyable takeaway with a save
-  call to action. The words speak to the scroller ("you"). The script compared itself with 2-3
-  top videos on the topic before it was written.
+  call to action. The words speak to the scroller ("you"). The script says what already exists on the
+  topic and what this one does differently.
 
 ## Stage: idea
 
-Pack: the idea card, the audience research file, the content ledger when found, and any other
+Pack: the idea card, the pain note, the content ledger when found, and any other
 research notes given. Judge whether the idea is worth building, from these files only.
 
-- `idea.pain_evidence` — The pain is named in the viewer's words and backed by evidence: links,
-  counts of how often it appears, engagement, ranked by frequency × engagement. A pain stated
-  without links or counts scores ≤ 4.
-- `idea.research_depth` — The research actually opened and watched 20+ items (Facebook,
-  TikTok, YouTube Shorts) and read their comments, with per item: link, length, engagement,
-  hook, format, what viewers ask or complain about. Under 20 real items, or web-search
-  descriptions only, scores ≤ 3.
+- `idea.pain_evidence` — The pain is named in the viewer's words and backed by evidence the owner can
+  show: their own story, pasted messages or links, or a test that was actually run. A pain stated
+  with no evidence at all scores ≤ 4.
 - `idea.no_repeat` — The content ledger and past research were checked and quoted; the pain +
   angle + prompt is not one already covered. No sign the ledger was read scores ≤ 4.
 - `idea.three_questions` — The card answers (1) what the video is about, its value and what
@@ -77,7 +73,7 @@ research notes given. Judge whether the idea is worth building, from these files
   or https url) and reliability high/medium/low with why; (3) why people will like it and
   follow the page (series promise, recurring format, what the next video gives).
 - `idea.gate_honesty` — The value-gate scores (pain, audience, viewer value, hook,
-  competitors with links of videos actually watched, edge, format, real proof, the 3
+  alternatives, edge, format, real proof, the 3
   questions) each carry evidence; overall = minimum; no score rose without new evidence;
   nothing is built while a score is below 9. Scores without evidence, or an average, ≤ 4.
 
@@ -100,8 +96,8 @@ when given. Judge the script before anything is built.
   save CTA ≤ 5.
 - `script.speaks_to_viewer` — The narration addresses the scroller ("you", their situation),
   not a lecture about a topic. A neutral encyclopedia voice ≤ 5.
-- `script.competitors` — The script (or its idea card) names 2-3 top videos on the topic that
-  were actually watched, with links, and says what this one does differently. None ≤ 4.
+- `script.alternatives` — The script (or its idea card) says what already exists on the topic and what
+  this one does differently. Nothing said ≤ 4.
 - `script.sources` — Every number or factual claim shown or spoken has a row in the sources
   table with a url or knowledge id and reliability medium or high. A number from a low source
   scores ≤ 2.

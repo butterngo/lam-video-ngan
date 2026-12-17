@@ -4,11 +4,11 @@ Score each dimension 0-10 with a line of evidence. Build nothing until every sco
 
 | Dimension | 9-10 means |
 |---|---|
-| pain | named in viewers' words, with links and counts |
+| pain | named in viewers' words, with evidence the owner can show (own story, pasted messages, a test) |
 | audience | you can say who they are and where they are |
 | viewer value | they can DO something concrete after watching |
 | hook | the first sentence names the pain or benefit in 2-3 s |
-| competitors | 2-3 top videos actually watched, with links, and your difference |
+| alternatives | what already exists on this pain (from the owner or pasted links) and your difference |
 | edge | something these videos do not have (proof, shorter path, real before/after) |
 | format | <= 45 s spoken, one tip, readable on a phone |
 | real proof | a before/after you actually ran, not a claim |
