@@ -211,4 +211,4 @@ export interface ChannelProps {
   check?: boolean;
 }
 
-export const SAFE_916: Safe = { top: 220, bottom: 480, left: 60, right: 170 };
+export const SAFE_916: Safe = { top: 220, bottom: 480, left: 170, right: 170 };

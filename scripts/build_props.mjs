@@ -25,7 +25,7 @@ const GAP = 0.45; // silence between passages, seconds
 const LEAD = 0.12; // a scene starts this long before its first word
 const TAIL = 1.5; // the video runs this long after the last word
 export const MAX_SPOKEN_DEFAULT = 45;
-const SAFE_916 = { top: 220, bottom: 480, left: 60, right: 170 };
+const SAFE_916 = { top: 220, bottom: 480, left: 170, right: 170 };
 
 const nz = (s) => s.toLowerCase().normalize("NFC").replace(/[.,!?;:"“”‘’…()\[\]]/g, "");
 const dur = (f) => parseFloat(execFileSync(FFPROBE, ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString());

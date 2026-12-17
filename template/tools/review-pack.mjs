@@ -27,7 +27,7 @@ export const RUBRIC = join(root, "review", "rubric.md");
 export const STAGES = ["idea", "script", "draft", "final"];
 
 // House safe box on 1080x1920 (~/.claude/CLAUDE.md, Making a video step 9).
-export const SAFE = { top: 220, bottom: 480, right: 170, left: 60, width: 1080, height: 1920 };
+export const SAFE = { top: 220, bottom: 480, right: 170, left: 170, width: 1080, height: 1920 };
 const THUMB = { w: 270, h: 480 };
 const SHEET_COLS = 8;
 const SHEET_MAX = 24;

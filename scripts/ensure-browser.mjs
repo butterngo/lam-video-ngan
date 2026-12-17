@@ -1,4 +1,4 @@
-// Downloads the headless Chrome that Remotion uses (once, about 100 MB) into node_modules/.remotion.
+// Downloads the headless Chrome that Remotion uses (once, about 130 MB download) into node_modules/.remotion.
 // hyperframes reuses it when no Chrome or Edge is installed.
 //   node scripts/ensure-browser.mjs
 import { createRequire } from "node:module";
