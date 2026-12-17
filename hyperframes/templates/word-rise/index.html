@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi" data-theme="dark" data-resolution="portrait" data-composition-variables='[
+ {"id":"kicker","type":"string","label":"Small label above","default":""},
+ {"id":"text","type":"string","label":"Text (*word* = accent colour)","default":"Từng *chữ* hiện ra"},
+ {"id":"split","type":"enum","label":"Animate by","default":"word","options":[{"value":"word","label":"word"},{"value":"char","label":"char"}]},
+ {"id":"sub","type":"string","label":"Line under the text","default":""},
+ {"id":"theme","type":"enum","label":"Theme","default":"dark","options":[{"value":"light","label":"light"},{"value":"dark","label":"dark"},{"value":"black","label":"black"}]},
+ {"id":"cues","type":"string","label":"Cues: JSON {word: seconds}","default":"{}"}
+]'>
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=1080, height=1920"/>
+<link rel="stylesheet" href="shared/lvn-hf.css"/><link rel="stylesheet" href="shared/lvn-hf-kin.css"/>
+<script src="shared/gsap.min.js"></script><script src="shared/lvn-hf.js"></script><script src="shared/lvn-hf-kin.js"></script>
+<style>
+#txt{width:700px;text-align:center;font-size:104px;font-weight:800;line-height:1.16;letter-spacing:-.02em}
+#txt .w{display:inline-block;white-space:nowrap}
+#txt .u{display:inline-block}
+#txt .acc{color:var(--accent)}
+#sub{width:700px;margin-top:36px;text-align:center;font-size:36px;font-weight:600;line-height:1.3;color:var(--ink2);opacity:0}
+</style></head><body>
+<div id="root" class="mhf-page" data-composition-id="main" data-start="0" data-duration="__DUR__" data-width="1080" data-height="1920">
+<div id="kick" class="mhf-kicker"></div>
+<div class="mhf-content"><div id="txt"></div><div id="sub"></div></div>
+</div>
+<script>
+// ported from hyperframes registry "per-word-rise" (Apache-2.0): units rise with a blur-to-sharp settle, cascade or cue driven
+const H=window.LvnHF, K=window.LvnKin, V=H.vars([]), T=H.dur();
+K.kicker(V);
+const txt=document.getElementById("txt"), sub=document.getElementById("sub"), byChar=V.split==="char";
+const units=[];
+K.words(V.text).forEach((tok,wi)=>{
+  const w=document.createElement("span");w.className="w"+(tok.acc?" acc":"");
+  if(byChar){for(const ch of Array.from(tok.w)){const u=document.createElement("span");u.className="u";u.textContent=ch;u.dataset.word=tok.w;w.appendChild(u);units.push(u);}}
+  else{w.classList.add("u");w.textContent=tok.w;w.dataset.word=tok.w;units.push(w);}
+  txt.appendChild(w);txt.appendChild(document.createTextNode(" "));
+});
+sub.textContent=V.sub;if(!V.sub)sub.style.display="none";
+K.relayout(()=>{txt.style.fontSize="104px";H.fitBox(txt,sub.style.display==="none"?700:560,44);H.fit(sub,28);});
+const tl=gsap.timeline({paused:true});
+const n=units.length, span=Math.min(T-2.2,Math.max(.8,n*(byChar?.06:.28))), rise=.7;
+units.forEach((u,i)=>{
+  const land=Math.min(T-1.4,H.cue(V,u.dataset.word,.5+rise+(n>1?span*i/(n-1):0)));
+  const st=Math.max(0,land-rise);
+  tl.fromTo(u,{opacity:.1,y:60,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:land-st,ease:"power3.out",immediateRender:true},st);
+});
+tl.fromTo(sub,{opacity:0,y:16},{opacity:1,y:0,duration:.5,ease:"power2.out",immediateRender:false},Math.min(T-1,.5+rise+span+.3));
+tl.to({},{duration:.01},T-.01);
+window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;tl.seek(0);
+</script></body></html>

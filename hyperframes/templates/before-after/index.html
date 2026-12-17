@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi" data-theme="dark" data-resolution="portrait" data-composition-variables='[
+ {"id":"title","type":"string","label":"Title (*word* = accent)","default":"Trước và *sau*"},
+ {"id":"before","type":"string","label":"Before: JSON {head, items:[{text,cue?}]}","default":"{\"head\":\"Trước\",\"items\":[{\"text\":\"Một\"},{\"text\":\"Hai\"}]}"},
+ {"id":"after","type":"string","label":"After: JSON {head, items:[{text,cue?}]}","default":"{\"head\":\"Sau\",\"items\":[{\"text\":\"Một\"},{\"text\":\"Hai\"}]}"},
+ {"id":"beforeTone","type":"string","label":"Tone of the before panel","default":"red"},
+ {"id":"afterTone","type":"string","label":"Tone of the after panel","default":"green"},
+ {"id":"source","type":"string","label":"Source line","default":""},
+ {"id":"theme","type":"enum","label":"Theme","default":"dark","options":[{"value":"light","label":"light"},{"value":"dark","label":"dark"},{"value":"black","label":"black"}]},
+ {"id":"cues","type":"string","label":"Cues: JSON {word: seconds}","default":"{}"}
+]'>
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=1080, height=1920"/>
+<link rel="stylesheet" href="shared/lvn-hf.css"/>
+<script src="shared/gsap.min.js"></script><script src="shared/lvn-hf.js"></script>
+<style>
+.pn{position:absolute;left:180px;width:720px;border-radius:22px;background:var(--paper);border-left:12px solid var(--tone);opacity:0}
+.pn .hd{position:absolute;left:28px;top:14px;height:56px;font-size:40px;font-weight:800;line-height:56px;color:var(--tone);white-space:nowrap;max-width:660px}
+.it{position:absolute;left:28px;width:670px;height:50px;display:flex;align-items:center;gap:16px;font-size:30px;font-weight:600;opacity:0;white-space:nowrap}
+.it svg{flex:none;width:30px;height:30px;color:var(--tone)}
+.it .tx{flex:1;min-width:0}
+</style></head><body>
+<div id="root" class="mhf-page" data-composition-id="main" data-start="0" data-duration="__DUR__" data-width="1080" data-height="1920">
+<div id="title" class="mhf-title"></div><div id="panels"></div>
+<div id="src" class="mhf-source"></div>
+</div>
+<script>
+const H=window.LvnHF, V=H.vars(["before","after"]), T=H.dur();
+const title=document.getElementById("title");title.innerHTML=H.accent(V.title);H.fitBox(title,176,40);
+const src=document.getElementById("src");src.textContent=V.source;H.fitBox(src,76,28);
+const X='<svg viewBox="0 0 30 30"><path d="M7 7l16 16M23 7L7 23" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg>';
+const OK='<svg viewBox="0 0 30 30"><path d="M5 16l7 7L25 8" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const tl=gsap.timeline({paused:true});
+tl.fromTo(src,{opacity:0},{opacity:1,duration:.6},.8);
+const nb=V.before.items.length, na=V.after.items.length, ph=(n)=>16+56+n*50+18;
+const half=(T-1.6)/2, per=(n)=>Math.max(.4,Math.min(1.0,(half-.6)/n));
+const build=(o,tone,icon,top,t0)=>{
+  const p=document.createElement("div");p.className="pn tone-"+tone;p.style.top=top+"px";p.style.height=ph(o.items.length)+"px";
+  p.innerHTML='<div class="hd"></div>';p.firstChild.textContent=o.head;H.fit(p.firstChild,28);document.getElementById("panels").appendChild(p);
+  tl.fromTo(p,{opacity:0,x:-60},{opacity:1,x:0,duration:.5,ease:"power3.out",immediateRender:false},t0);
+  const g=per(o.items.length);
+  o.items.forEach((it,i)=>{
+    const r=document.createElement("div");r.className="it tone-"+tone;r.style.top=(16+56+i*50)+"px";
+    r.innerHTML=icon+'<span class="tx"></span>';r.querySelector(".tx").textContent=it.text;p.appendChild(r);H.fit(r.querySelector(".tx"),28);
+    const t=Math.min(H.cue(V,it.cue||it.text,t0+.6+i*g),T-.7);
+    tl.fromTo(r,{opacity:0,x:-30},{opacity:1,x:0,duration:.4,ease:"power3.out",immediateRender:false},t);
+  });
+};
+const tb=.5, ta=Math.min(T-1.5,tb+.6+nb*per(nb)+.6);
+build(V.before,V.beforeTone||"red",X,440,tb);
+build(V.after,V.afterTone||"green",OK,440+ph(nb)+34,ta);
+tl.to({},{duration:.01},T-.01);
+window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;tl.seek(0);
+</script></body></html>

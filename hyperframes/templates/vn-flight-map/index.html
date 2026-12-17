@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="vi" data-theme="dark" data-resolution="portrait" data-composition-variables='[
+ {"id":"kicker","type":"string","label":"Kicker","default":""},
+ {"id":"title","type":"string","label":"Title (*word* = accent)","default":"Ba chặng bay *nội địa*"},
+ {"id":"cities","type":"string","label":"Cities: JSON array of {name,lat?,lon?,side?}","default":"[{\"name\":\"Hà Nội\"},{\"name\":\"TP.HCM\"},{\"name\":\"Đà Nẵng\"}]"},
+ {"id":"flights","type":"string","label":"Flights: JSON array of {from,to,label?,at?,cue?,bend?}","default":"[{\"from\":\"Hà Nội\",\"to\":\"TP.HCM\"},{\"from\":\"TP.HCM\",\"to\":\"Hà Nội\"}]"},
+ {"id":"source","type":"string","label":"Source line","default":""},
+ {"id":"theme","type":"enum","label":"Theme","default":"dark","options":[{"value":"light","label":"light"},{"value":"dark","label":"dark"},{"value":"black","label":"black"}]},
+ {"id":"cues","type":"string","label":"Cues: JSON {word: seconds}","default":"{}"}
+]'>
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=1080, height=1920"/>
+<link rel="stylesheet" href="shared/lvn-hf.css"/>
+<script src="shared/gsap.min.js"></script><script src="shared/vn-geo.js"></script><script src="shared/gazetteer.js"></script><script src="shared/lvn-hf.js"></script>
+<style>
+.kick{position:absolute;left:180px;top:244px;width:720px;height:40px;font-size:30px;font-weight:700;line-height:40px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);white-space:nowrap;overflow:hidden}
+#map{position:absolute;left:180px;top:440px;width:720px;height:660px}
+#map svg{position:absolute;left:0;top:0;width:720px;height:660px;overflow:visible}
+#frame{position:absolute;left:0;top:0;width:720px;height:660px;border-radius:28px;background:var(--track)}
+.lb{position:absolute;white-space:nowrap;font-size:30px;font-weight:700;line-height:1.2;color:var(--ink);opacity:0;text-shadow:0 0 5px var(--bg2),0 0 5px var(--bg2),0 0 10px var(--bg2)}
+.lb.isl{font-size:28px;font-weight:600;line-height:1.15;color:var(--ink)}
+.lb.isl small{display:block;font-size:28px;font-weight:500;color:var(--ink2)}
+.lb.sea{font-size:28px;font-weight:500;font-style:italic;color:var(--ink2);opacity:0}
+.pill{position:absolute;white-space:nowrap;font-size:28px;font-weight:700;line-height:1.2;padding:6px 16px;border-radius:999px;background:var(--paper);color:var(--ink);border:3px solid var(--accent);opacity:0}
+</style></head><body>
+<div id="root" class="mhf-page" data-composition-id="main" data-start="0" data-duration="__DUR__" data-width="1080" data-height="1920">
+<div id="kick" class="kick"></div>
+<div id="title" class="mhf-title"></div>
+<div id="map"></div>
+<div id="src" class="mhf-source"></div>
+</div>
+<script>
+const H=window.LvnHF, V=H.vars(["cities","flights"]), T=H.dur(), NS="http://www.w3.org/2000/svg";
+const kick=document.getElementById("kick"), title=document.getElementById("title");
+kick.textContent=V.kicker||"";
+if(V.kicker){title.style.top="290px";title.innerHTML=H.accent(V.title);H.fitBox(title,136,40);}else{title.innerHTML=H.accent(V.title);H.fitBox(title,176,40);}
+const src=document.getElementById("src");src.textContent=V.source;H.fitBox(src,76,28);
+const GEO=window.LVN_VN, G=window.LvnGaz, strip=G.strip;
+// projection: equirectangular, lon scaled by cos(15 deg); lon 102.. 117, lat 23.5 .. 7 fit the 720x660 map box
+const S=40, K=Math.cos(15*Math.PI/180), LON0=102.0, LAT0=23.5;
+const X=(lon)=>(lon-LON0)*K*S, Y=(lat)=>(LAT0-lat)*S;
+// cities: gazetteer name or explicit lat/lon (a place that is in neither stops the render, a position is never guessed); duplicates are dropped
+const cities=[], byKey=new Map();
+for(const c of V.cities){
+  const k=strip(c.name); if(byKey.has(k))continue;
+  const g=G.find(c.name), lat=c.lat!=null?c.lat:g&&g.lat, lon=c.lon!=null?c.lon:g&&g.lon;
+  if(lat==null||lon==null)throw new Error("vn-flight-map: unknown city \""+c.name+"\" (not in the gazetteer, no lat/lon)");
+  const o={name:c.name,lat,lon,x:X(lon),y:Y(lat),side:c.side||(lat>=12||lon<106.2?"left":"right")}; byKey.set(k,o); cities.push(o);
+}
+const city=(n)=>{const o=byKey.get(strip(n)); if(!o)throw new Error("vn-flight-map: flight refers to \""+n+"\", which is not a listed city"); return o;};
+const flights=[], seen=new Set();
+for(const f of V.flights){const a=city(f.from), b=city(f.to), k=strip(f.from)+">"+strip(f.to); if(a===b||seen.has(k))continue; seen.add(k); flights.push({...f,a,b});}
+
+const mapEl=document.getElementById("map");
+const svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 720 660");const frame=document.createElement("div");frame.id="frame";mapEl.appendChild(frame);frame.appendChild(svg);
+const el=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);(parent||svg).appendChild(e);return e;};
+const ringD=(r)=>{let d="";for(let i=0;i<r.length;i+=2)d+=(i?"L":"M")+X(r[i]).toFixed(1)+" "+Y(r[i+1]).toFixed(1);return d+"Z";};
+// land: faint neighbours, Vietnam (mainland + coastal islands) and the two archipelagos of Vietnam. No maritime claim line anywhere.
+const gNb=el("g",{},svg), gVn=el("g",{},svg), gIs=el("g",{},svg);
+GEO.nb.forEach((r)=>el("path",{d:ringD(r),fill:"var(--ink)","fill-opacity":".07",stroke:"var(--ink)","stroke-opacity":".18","stroke-width":"1.5","stroke-linejoin":"round"},gNb));
+GEO.vn.forEach((r)=>el("path",{d:ringD(r),fill:"var(--blue)","fill-opacity":".34",stroke:"var(--blue)","stroke-width":"2.5","stroke-linejoin":"round"},gVn));
+const isl=[];
+for(const [list,id] of [[GEO.hs,"hs"],[GEO.ts,"ts"]]){
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const r of list){
+    el("path",{d:ringD(r),fill:"var(--blue)","fill-opacity":".6",stroke:"var(--blue)","stroke-width":"3","stroke-linejoin":"round"},gIs);
+    let cx=0,cy=0;for(let i=0;i<r.length;i+=2){cx+=r[i];cy+=r[i+1];}cx/=r.length/2;cy/=r.length/2;
+    el("circle",{cx:X(cx),cy:Y(cy),r:4.5,fill:"var(--blue)"},gIs); // islands are sub-pixel at this scale: a marker per island
+    x0=Math.min(x0,X(cx));x1=Math.max(x1,X(cx));y0=Math.min(y0,Y(cy));y1=Math.max(y1,Y(cy));
+  }
+  isl.push({id,x0,x1,y0,y1});
+}
+const RECTS=[]; // placed text boxes of the map (labels, cards): later cards avoid them
+const label=(cls,html,x,y,anchor)=>{const d=document.createElement("div");d.className="lb "+cls;d.innerHTML=html;mapEl.appendChild(d);
+  const w=d.offsetWidth,h=d.offsetHeight;const lx=anchor==="r"?x-w:x;d.style.left=lx+"px";d.style.top=(y-h/2)+"px";RECTS.push([lx-6,y-h/2-4,lx+w+6,y+h/2+4]);return d;};
+const hs=isl[0], ts=isl[1];
+const lHs=label("isl",'Hoàng Sa<small>(Việt Nam)</small>',hs.x1+16,(hs.y0+hs.y1)/2);
+const lTs=label("isl",'Trường Sa<small>(Việt Nam)</small>',ts.x1+18,(ts.y0+ts.y1)/2);
+const lSea=label("sea","Biển Đông",X(113.3),Y(13.4));
+
+// flights: arc = quadratic curve bulging to one side, polyline of 90 samples shortened by 17 px at both ends (dot radius + arrowhead)
+const bendE=new Map(), EAST=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y;return (-dy>=0)?1:-1;}; // normal (-dy,dx): sign s with s*(-dy) > 0 points east
+flights.forEach((f)=>{
+  const rev=bendE.get(strip(f.to)+">"+strip(f.from)), east=EAST(f.a,f.b);
+  const toEast=f.bend?f.bend==="east":(rev!=null?!rev:true); // the return of a listed flight bulges to the other side
+  f.sign=toEast?east:-east; bendE.set(strip(f.from)+">"+strip(f.to),toEast);
+  const dx=f.b.x-f.a.x,dy=f.b.y-f.a.y,L=Math.hypot(dx,dy),n=[-dy/L*f.sign,dx/L*f.sign],bulge=Math.min(.27*L,170);
+  f.c=[(f.a.x+f.b.x)/2+n[0]*bulge*2,(f.a.y+f.b.y)/2+n[1]*bulge*2]; f.n=n;
+  const pts=[];for(let i=0;i<=90;i++){const u=i/90,w=1-u;pts.push([w*w*f.a.x+2*w*u*f.c[0]+u*u*f.b.x,w*w*f.a.y+2*w*u*f.c[1]+u*u*f.b.y]);}
+  const seg=[0];for(let i=1;i<pts.length;i++)seg.push(seg[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  const tot=seg.at(-1),TR=17;let i0=seg.findIndex((s)=>s>=TR),i1=seg.findIndex((s)=>s>=tot-TR);
+  f.pts=pts.slice(i0,i1+1);f.d="M"+f.pts.map((p)=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L");
+});
+const gFl=el("g",{},svg);
+// plane: own drawing, top view, nose to +x, about 48 x 46 px
+const PLANE='M24 0C24-3 20-4 14-4L-14-3Q-22-2.5-22 0Q-22 2.5-14 3L14 4C20 4 24 3 24 0Z M6-3L-6-22-11-22-6-3Z M6 3L-6 22-11 22-6 3Z M-14-2.5L-21-10-24-10-20-2.5Z M-14 2.5L-21 10-24 10-20 2.5Z';
+const gDots=el("g",{},svg), gPl=el("g",{},svg);
+
+const tl=gsap.timeline({paused:true});
+tl.fromTo(mapEl.querySelector("svg"),{opacity:0},{opacity:1,duration:.7,ease:"power2.out"},0);
+tl.fromTo([lHs,lTs,lSea],{opacity:0},{opacity:1,duration:.6,ease:"power2.out",immediateRender:false,stagger:.15},.5);
+// city dots pulse in, then the labels
+const ring=(c,at)=>{const r=el("circle",{cx:0,cy:0,r:9,fill:"none",stroke:"var(--accent)","stroke-width":3,opacity:0},c.g);
+  tl.fromTo(r,{attr:{r:9},opacity:.9},{attr:{r:34},opacity:0,duration:.8,ease:"power2.out",immediateRender:false},at);};
+cities.forEach((c)=>RECTS.push([c.x-12,c.y-12,c.x+12,c.y+12])); // dots keep their own space
+cities.forEach((c,i)=>{
+  c.g=el("g",{},gDots);gsap.set(c.g,{x:c.x,y:c.y,scale:0,transformOrigin:"0px 0px"});
+  el("circle",{cx:0,cy:0,r:9.5,fill:"var(--accent)",stroke:"var(--paper)","stroke-width":3},c.g);
+  const at=.4+i*.16;
+  tl.to(c.g,{scale:1,duration:.45,ease:"back.out(3)"},at);ring(c,at+.1);
+  { // label side: the asked / default side first, then the other side, then below and above; first spot that is inside the map and free of other labels and dots
+    const nm=c.name.replace(/&/g,"&amp;").replace(/</g,"&lt;"),probe=label("",nm,0,-99,"l"),w=probe.offsetWidth,h=probe.offsetHeight;probe.remove();RECTS.pop();
+    const hit=(r,q)=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1], other=c.side==="left"?"right":"left";
+    const spot=(sd)=>sd==="left"?[c.x-18-w,c.y-h/2]:sd==="right"?[c.x+18,c.y-h/2]:sd==="below"?[c.x-w/2,c.y+18]:[c.x-w/2,c.y-18-h];
+    let pick=null;
+    for(const sd of [c.side,other,"below","above"]){const [lx,ly]=spot(sd),r=[lx-6,ly-4,lx+w+6,ly+h+4];if(lx<0||ly<0||lx+w>720||ly+h>660||RECTS.some((q)=>hit(r,q)))continue;pick=sd;break;}
+    c.side=pick||c.side;const [lx,ly]=spot(c.side);
+    c.lb=label("",nm,lx,ly+h/2,"l");
+  }
+  tl.fromTo(c.lb,{opacity:0},{opacity:1,duration:.4,ease:"power2.out",immediateRender:false},at+.15);
+});
+// timing: cue word > at > evenly spaced
+const n=flights.length, t00=1.5, avail=Math.max(1.2,T-t00-.6);
+const dFl=Math.min(2.4,avail/(1+(n-1)*.55)), gap=n>1?Math.min((avail-dFl)/(n-1),dFl*1.1):0;
+const pillAt=[];
+flights.forEach((f,i)=>{
+  let t0=H.cue(V,f.cue||f.to,f.at!=null?f.at:t00+i*gap);
+  t0=Math.max(.3,Math.min(t0,T-1.3)); const d=Math.min(dFl,T-.3-t0);
+  const base=el("path",{d:f.d,fill:"none",stroke:"var(--accent)","stroke-width":5,"stroke-linecap":"round","stroke-opacity":".6"},gFl);
+  const flow=el("path",{d:f.d,fill:"none",stroke:"var(--accent)","stroke-width":7,"stroke-linecap":"round","stroke-dasharray":"2 26",opacity:0},gFl);
+  const len=base.getTotalLength();
+  base.setAttribute("stroke-dasharray",`0 ${len+10}`);
+  const head=el("path",{d:"M0 0L-24-13L-24 13Z",fill:"var(--accent)",stroke:"var(--accent)","stroke-width":3,"stroke-linejoin":"round"},gFl); // arrowhead at the end of the arc
+  const e=f.pts.at(-1),e2=f.pts.at(-6),ang=Math.atan2(e[1]-e2[1],e[0]-e2[0])*180/Math.PI;
+  gsap.set(head,{x:e[0]+12*Math.cos(ang*Math.PI/180),y:e[1]+12*Math.sin(ang*Math.PI/180),rotation:ang,scale:0,transformOrigin:"0px 0px"});
+  const plane=el("g",{},gPl);el("path",{d:PLANE,fill:"var(--ink)",stroke:"var(--accent)","stroke-width":2.5,"stroke-linejoin":"round"},plane);
+  plane.setAttribute("opacity",0);
+  // the plane is positioned with a plain transform attribute (no GSAP transform cache): p = progress along the arc, s = scale, k = opacity
+  const o={p:0,s:.2,k:0},place=()=>{
+    const pos=Math.max(0,Math.min(len,o.p*len)),a=base.getPointAtLength(pos),b=base.getPointAtLength(Math.min(len,pos+2)),c=base.getPointAtLength(Math.max(0,pos-2));
+    plane.setAttribute("transform",`translate(${a.x.toFixed(2)} ${a.y.toFixed(2)}) rotate(${(Math.atan2(b.y-c.y,b.x-c.x)*180/Math.PI).toFixed(2)}) scale(${o.s.toFixed(3)})`);
+    plane.setAttribute("opacity",o.k.toFixed(3));
+    base.setAttribute("stroke-dasharray",`${len*o.p} ${len+10}`);
+  };
+  place();
+  tl.fromTo(o,{s:.2,k:0},{s:1.3,k:1,duration:.3,ease:"back.out(2)",onUpdate:place,immediateRender:false},t0);
+  tl.fromTo(o,{p:0},{p:1,duration:d,ease:"power1.inOut",onUpdate:place,immediateRender:false},t0);
+  tl.to(o,{s:.3,k:0,duration:.3,ease:"power2.in",onUpdate:place,immediateRender:false},t0+d-.05);
+  tl.to(head,{scale:1,duration:.3,ease:"back.out(3)"},t0+d-.2);
+  ring(f.b,t0+d-.1);
+  // after arrival: dots flowing along the arc in the direction of travel
+  const fo={v:0},tEnd=T-(t0+d);
+  tl.set(flow,{opacity:1},t0+d);
+  tl.to(base,{attr:{"stroke-opacity":.7},duration:.4},t0+d);
+  tl.fromTo(fo,{v:0},{v:-(tEnd*60),duration:Math.max(.1,tEnd),ease:"none",onUpdate:()=>flow.setAttribute("stroke-dashoffset",fo.v),immediateRender:false},t0+d);
+  if(f.label){
+    const p=document.createElement("div");p.className="pill";p.textContent=f.label;mapEl.appendChild(p);
+    H.fit(p,28);
+    // card on the outer side of the arc; first free spot (no overlap with labels or earlier cards), moving along the arc and outwards
+    const w=p.offsetWidth,h=p.offsetHeight,hit=(r,q)=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1];
+    let best=null,fr=.5;
+    search:for(let k=0;k<10;k++)for(const dir of [1,-1])for(const u of [.5,.42,.58,.34,.66,.26,.74]){
+      const m=base.getPointAtLength(len*u),off=Math.abs(f.n[0])*w/2+Math.abs(f.n[1])*h/2+16+k*14;
+      const px=m.x+dir*f.n[0]*off-w/2,py=m.y+dir*f.n[1]*off-h/2,r=[px-6,py-4,px+w+6,py+h+4];
+      if(px<0||py<0||px+w>720||py+h>660||RECTS.some((q)=>hit(r,q)))continue;
+      best=[px,py,r];fr=u;break search;}
+    if(!best){const m=base.getPointAtLength(len*.5);best=[Math.max(0,Math.min(720-w,m.x-w/2)),Math.max(0,Math.min(660-h,m.y-h/2)),[m.x-w/2,m.y-h/2,m.x+w/2,m.y+h/2]];}
+    p.style.left=best[0]+"px";p.style.top=best[1]+"px";RECTS.push(best[2]);
+    tl.fromTo(p,{opacity:0,scale:.6,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:.4,ease:"back.out(2.5)",immediateRender:false},t0+d*fr);
+  }
+});
+tl.fromTo(src,{opacity:0},{opacity:1,duration:.6,immediateRender:false},.8);
+tl.to({},{duration:.01},T-.01);
+window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;tl.seek(0);
+</script></body></html>

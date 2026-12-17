@@ -1,0 +1,23 @@
+{
+  "id": "headline-slam",
+  "version": "1.0.0",
+  "title": "Tiêu đề đập vào",
+  "whenToUse": "A punchy headline of 1-5 words that slams onto the screen with an impact shake; *word* = accent colour",
+  "from": "hyperframes registry components/headline-slam (Apache-2.0)",
+  "webgl": false,
+  "minSec": 3,
+  "maxSec": 10,
+  "sampleSec": 5,
+  "renderSecPer10s": 12,
+  "params": {
+    "type": "object",
+    "required": ["text"],
+    "additionalProperties": false,
+    "properties": {
+      "kicker": { "type": "string", "maxLength": 32 },
+      "text": { "type": "string", "maxLength": 36, "description": "*word* = accent colour" },
+      "sub": { "type": "string", "maxLength": 70 }
+    }
+  },
+  "cues": []
+}

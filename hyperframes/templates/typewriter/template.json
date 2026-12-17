@@ -1,0 +1,23 @@
+{
+  "id": "typewriter",
+  "version": "1.0.0",
+  "title": "Gõ từng dòng",
+  "whenToUse": "1-4 short lines typed out one after another in a card with a blinking caret (a prompt, a command, a quote being written)",
+  "from": "hyperframes registry components/typewriter (Apache-2.0)",
+  "webgl": false,
+  "minSec": 3,
+  "maxSec": 15,
+  "sampleSec": 8,
+  "renderSecPer10s": 12,
+  "params": {
+    "type": "object",
+    "required": ["lines"],
+    "additionalProperties": false,
+    "properties": {
+      "kicker": { "type": "string", "maxLength": 32 },
+      "lines": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "type": "string", "maxLength": 44 }, "description": "each line is a cue word/phrase" },
+      "caret": { "type": "string", "enum": ["line", "block", "none"] }
+    }
+  },
+  "cues": ["lines[]"]
+}

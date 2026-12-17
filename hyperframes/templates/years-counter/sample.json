@@ -1,0 +1,12 @@
+{
+  "title": "Rồi *thời gian* trôi",
+  "from": 0,
+  "to": 50,
+  "unit": "năm",
+  "caption": "vẫn bên nhau",
+  "yearsPerTurn": 10,
+  "startAt": 0.3,
+  "momentAt": 3.2,
+  "pulseSec": 0.5,
+  "theme": "light"
+}

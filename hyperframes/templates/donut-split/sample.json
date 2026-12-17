@@ -1,0 +1,7 @@
+{
+  "title": "Tiền lương chia thế nào? *50%* cho nhu cầu",
+  "parts": [ { "label": "Nhu cầu", "pct": 50, "tone": "accent" }, { "label": "Mong muốn", "pct": 30, "tone": "blue" }, { "label": "Tiết kiệm", "pct": 20, "tone": "muted" } ],
+  "centerSub": "quy tắc 50/30/20",
+  "pictogram": false,
+  "source": "Nguồn: quy tắc 50/30/20, ví dụ minh hoạ"
+}

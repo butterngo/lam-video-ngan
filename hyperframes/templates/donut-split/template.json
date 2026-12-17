@@ -1,0 +1,37 @@
+{
+  "id": "donut-split",
+  "version": "1.0.0",
+  "title": "Vòng tròn chia phần",
+  "whenToUse": "One whole split into 2-3 parts that sum to 100 % (market share, budget split); first part is the hero number",
+  "from": "drafts/hyperframes-test/charts/build.py chart 2 (c2)",
+  "webgl": false,
+  "minSec": 3,
+  "maxSec": 15,
+  "sampleSec": 8,
+  "renderSecPer10s": 16,
+  "params": {
+    "type": "object",
+    "required": ["title", "parts"],
+    "additionalProperties": false,
+    "properties": {
+      "title": { "type": "string", "maxLength": 36, "description": "*word* = accent colour" },
+      "parts": {
+        "type": "array", "minItems": 2, "maxItems": 3,
+        "items": {
+          "type": "object", "required": ["label", "pct"], "additionalProperties": false,
+          "properties": {
+            "label": { "type": "string", "maxLength": 18 },
+            "pct": { "type": "number", "minimum": 0, "maximum": 100 },
+            "tone": { "type": "string", "enum": ["accent", "blue", "green", "purple", "red", "muted"] },
+            "cue": { "type": "string", "maxLength": 24, "description": "spoken word that draws this part; default label" }
+          }
+        }
+      },
+      "centerSub": { "type": "string", "maxLength": 24, "description": "small text under the big centre number (the first part's %)" },
+      "pictogram": { "type": "boolean", "description": "true: 100 dots instead of the ring" },
+      "source": { "type": "string", "maxLength": 80 }
+    }
+  },
+  "constraints": [{ "sum": "parts[].pct", "equals": 100 }],
+  "cues": ["parts[].cue|parts[].label"]
+}

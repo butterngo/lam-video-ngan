@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi" data-theme="light" data-resolution="portrait" data-composition-variables='[
+ {"id":"title","type":"string","label":"Line above the hearts (*word* = accent)","default":"Hai người, *một* lòng"},
+ {"id":"caption","type":"string","label":"Line shown when the hearts join","default":""},
+ {"id":"joinAt","type":"number","label":"Second the hearts become one (0 = 62 % of the clip)","default":0},
+ {"id":"pulseSec","type":"number","label":"Seconds per beat for the pulse (0 = none)","default":0},
+ {"id":"turns","type":"number","label":"Orbit turns before the join","default":1.75},
+ {"id":"drop","type":"number","label":"Pixels to move the picture down","default":0},
+ {"id":"theme","type":"enum","label":"Theme","default":"light","options":[{"value":"light","label":"light"},{"value":"dark","label":"dark"},{"value":"black","label":"black"}]},
+ {"id":"cues","type":"string","label":"Cues: JSON {word: seconds}","default":"{}"}
+]'>
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=1080, height=1920"/>
+<link rel="stylesheet" href="shared/lvn-hf.css"/>
+<script src="shared/gsap.min.js"></script><script src="shared/lvn-hf.js"></script>
+<style>
+#title{height:92px;font-size:64px;text-align:center}
+html[data-theme="light"] .acc{color:#C9500C}
+#art{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#cap{position:absolute;left:180px;top:1092px;width:720px;height:80px;text-align:center;font-size:56px;line-height:1.15;font-weight:700;color:var(--ink);opacity:0}
+</style></head><body>
+<div id="root" class="mhf-page" data-composition-id="main" data-start="0" data-duration="__DUR__" data-width="1080" data-height="1920">
+<div id="title" class="mhf-title"></div>
+<div id="shift" style="position:absolute;left:0;top:0;width:1080px;height:1920px">
+<svg id="art" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF7B8F"/><stop offset="1" stop-color="#D93F5B"/></linearGradient>
+  <linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC85A"/><stop offset="1" stop-color="#F08A1C"/></linearGradient>
+  <linearGradient id="gAB" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#E5566D"/><stop offset=".5" stop-color="#F57C4A"/><stop offset="1" stop-color="#F5A623"/></linearGradient>
+  <radialGradient id="gGlow"><stop offset="0" stop-color="#FFB36B" stop-opacity=".9"/><stop offset="1" stop-color="#FFB36B" stop-opacity="0"/></radialGradient>
+  <path id="heart" d="M0,34 C-70,-8 -44,-62 0,-28 C44,-62 70,-8 0,34 Z"/>
+ </defs>
+ <circle id="glow" cx="540" cy="700" r="420" fill="url(#gGlow)" opacity="0"/>
+ <g id="specks"></g>
+ <g id="rings"></g>
+ <g id="trails"></g>
+ <use id="hA" href="#heart" fill="url(#gA)"/>
+ <use id="hB" href="#heart" fill="url(#gB)"/>
+ <g id="one" opacity="0"><use href="#heart" fill="url(#gAB)"/><path d="M-30,-30 C-44,-38 -52,-14 -38,-2" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="6" stroke-linecap="round"/></g>
+ <g id="sparks"></g>
+</svg>
+<div id="cap"></div>
+</div>
+</div>
+<script>
+const H=window.LvnHF, V=H.vars([]), T=H.dur();
+document.getElementById("shift").style.transform="translateY("+(V.drop||0)+"px)";
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), NS="http://www.w3.org/2000/svg", $=id=>document.getElementById(id);
+const title=$("title");
+if(V.title){title.innerHTML=H.accent(V.title);H.fitBox(title,92,36);}else title.style.display="none";
+const cap=$("cap");cap.textContent=V.caption||"";H.fitBox(cap,80,28);
+const J=Math.max(.6,Math.min(V.joinAt>0?V.joinAt:T*.62,T-.9)), P=V.pulseSec>0?V.pulseSec:0, TURNS=V.turns>0?V.turns:1.75;
+const CX=540, CY=700, R0=250;
+const mk=(tag,at,parent)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);parent.appendChild(e);return e;};
+// specks drifting up, trails behind each heart, rings and sparks at the join
+const specks=[];for(let i=0;i<22;i++)specks.push({el:mk("circle",{r:4+(i%4)*2,fill:["#F5A623","#F29CB0","#E5566D"][i%3]},$("specks")),x:90+((i*397)%900),y0:(i*211)%1100,sp:24+(i%5)*9,ph:i});
+const TRN=9, trA=[],trB=[];for(let i=0;i<TRN;i++){trA.push(mk("use",{href:"#heart",fill:"#E5566D"},$("trails")));trB.push(mk("use",{href:"#heart",fill:"#F5A623"},$("trails")));}
+const rings=[];for(let i=0;i<3;i++)rings.push(mk("circle",{cx:CX,cy:CY,r:50,fill:"none",stroke:i===1?"#F5A623":"#E5566D","stroke-width":6,opacity:0},$("rings")));
+const sparks=[];for(let i=0;i<12;i++)sparks.push({el:mk("path",{d:"M0,-16 L4,-4 L16,0 L4,4 L0,16 L-4,4 L-16,0 L-4,-4 Z",fill:i%2?"#FFD27A":"#FF9DB0"},$("sparks")),a:i/12*Math.PI*2+.3,d:250+(i%3)*60});
+// motion of the two hearts: they circle with a shrinking radius and meet at (CX, CY) at J
+function pos(t,who){
+  const u=clamp(t/J,0,1), r=R0*Math.pow(1-u,1.35), th=(who?Math.PI:0)-.9+TURNS*2*Math.PI*Math.pow(u,1.25);
+  const bob=Math.sin(t*3+who*2)*10*(1-u);
+  return [CX+Math.cos(th)*r*1.0, CY+Math.sin(th)*r*.92+bob, Math.cos(th)*12*(1-u*.5)];
+}
+const beatPulse=(t)=>{if(!P)return 0;const ph=(((t-J)%P)+P)%P/P;return Math.exp(-ph*6);};
+function draw(t){
+  const fin=clamp(t/.35,0,1);
+  $("glow").setAttribute("opacity",String(.12*fin+(t>=J?.55*Math.exp(-(t-J)*1.2)+.18:0)));
+  $("glow").setAttribute("r",String(360+(t>=J?60*Math.exp(-(t-J)*2):0)));
+  specks.forEach(s=>{const y=((s.y0-s.sp*t)%1250+1250)%1250+250;s.el.setAttribute("cx",s.x+Math.sin(t*1.3+s.ph)*18);s.el.setAttribute("cy",y);
+    s.el.setAttribute("opacity",String(.5*clamp((y-250)/160,0,1)*clamp((1500-y)/200,0,1)*fin));});
+  const joined=t>=J, bp=beatPulse(t);
+  [[ "hA",0,trA],["hB",1,trB]].forEach(([id,who,tr])=>{
+    const p=pos(t,who), s=(1.7+.15*bp*(P?1:0))*(joined?0:1)*fin;
+    $(id).setAttribute("transform","translate("+p[0]+" "+p[1]+") rotate("+p[2]+") scale("+s+")");
+    tr.forEach((e,k)=>{const q=pos(Math.max(0,t-(k+1)*.05),who),f=1-(k+1)/(TRN+1);
+      e.setAttribute("transform","translate("+q[0]+" "+q[1]+") scale("+(.85*f*(joined?0:1))+")");e.setAttribute("opacity",String(.38*f*fin));});
+  });
+  // the one heart
+  const g=$("one");
+  if(joined){
+    const w=t-J, pop=1+.55*Math.exp(-w*7)*Math.cos(w*18), base=4.2, beat=P?.09*bp:.035*Math.sin(w*4)*Math.exp(-w*.8);
+    g.setAttribute("opacity","1");g.setAttribute("transform","translate("+CX+" "+CY+") scale("+(base*pop*(1+beat))+")");
+  }else g.setAttribute("opacity","0");
+  rings.forEach((r,i)=>{const w=t-J-i*.14;if(w<0||w>1.1){r.setAttribute("opacity","0");return;}
+    r.setAttribute("r",String(70+330*(1-Math.pow(1-w/1.1,3))));r.setAttribute("opacity",String(.7*(1-w/1.1)));});
+  sparks.forEach(s=>{const w=(t-J)/1.0;if(w<0||w>1){s.el.setAttribute("opacity","0");return;}
+    const e=1-Math.pow(1-w,3);s.el.setAttribute("opacity",String(1-w));
+    s.el.setAttribute("transform","translate("+(CX+Math.cos(s.a)*s.d*e)+" "+(CY+Math.sin(s.a)*s.d*e)+") scale("+(.8+.5*Math.sin(Math.PI*w))+") rotate("+(w*90)+")");});
+  const cp=clamp((t-J-.15)/.45,0,1);cap.style.opacity=cp;cap.style.transform="translateY("+(1-cp)*18+"px)";
+}
+const tl=gsap.timeline({paused:true}), Q={t:0};
+tl.to(Q,{t:T,duration:T,ease:"none",onUpdate:()=>draw(Q.t)},0);
+tl.to({},{duration:.01},T-.01);
+window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;draw(0);tl.seek(0);
+</script></body></html>

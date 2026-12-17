@@ -1,0 +1,12 @@
+lam-video-ngan hyperframes kit - third-party components
+
+hyperframes 0.10.46 (https://github.com/heygen-com/hyperframes) - Apache License 2.0. Used unmodified through its CLI; not redistributed in this repository (installed by `npm install`).
+GSAP 3.15.1 (shared/gsap.min.js) - GreenSock standard "no charge" licence (https://gsap.com/standard-license).
+three.js 0.187.0 (shared/three.min.js, esbuild bundle) - MIT, Copyright 2010-2026 three.js authors.
+Be Vietnam Pro (shared/fonts) - SIL Open Font License 1.1, see shared/fonts/OFL.txt.
+
+Map data (shared/world-geo.js, shared/world-countries.js, shared/vn-geo.js): Natural Earth (public domain), see THIRD_PARTY.md.
+
+The templates headline-slam, word-rise and typewriter (and shared/lvn-hf-kin.*) are modified ports of components of the hyperframes
+registry (https://github.com/heygen-com/hyperframes, commit 849eb89743bbecab92099adc44922d2fa09a15c0), Apache License 2.0, Copyright 2026 HeyGen, Inc.
+Item list, changes and licence text: THIRD_PARTY.md and licenses/hyperframes-registry-Apache-2.0.txt.

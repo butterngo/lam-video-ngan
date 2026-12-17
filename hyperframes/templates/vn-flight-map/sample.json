@@ -1,0 +1,11 @@
+{
+  "kicker": "Đường bay nội địa",
+  "title": "Hà Nội, TP.HCM, *Đà Nẵng*",
+  "cities": [ { "name": "Hà Nội" }, { "name": "TP.HCM" }, { "name": "Đà Nẵng" } ],
+  "flights": [
+    { "from": "Hà Nội", "to": "TP.HCM", "label": "2 giờ 10 phút" },
+    { "from": "TP.HCM", "to": "Hà Nội", "label": "2 giờ 10 phút" },
+    { "from": "Hà Nội", "to": "Đà Nẵng", "label": "1 giờ 20 phút" }
+  ],
+  "source": "Bản đồ: Natural Earth (phạm vi công cộng)"
+}

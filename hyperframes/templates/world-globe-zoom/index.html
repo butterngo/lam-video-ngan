@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="vi" data-theme="dark" data-resolution="portrait" data-composition-variables='[
+ {"id":"title","type":"string","label":"Title (*word* = accent)","default":""},
+ {"id":"stops","type":"string","label":"Stops: JSON array of {country|city, lat?, lon?, text?, zoom?, fly?, hold?, cue?}","default":"[{\"country\":\"VN\",\"text\":\"Việt Nam\"},{\"city\":\"Hà Nội\"}]"},
+ {"id":"intro","type":"number","label":"Whole-globe seconds before the first flight","default":1.5},
+ {"id":"fly","type":"number","label":"Default flight seconds","default":2},
+ {"id":"hold","type":"number","label":"Default seconds on a stop","default":1.2},
+ {"id":"source","type":"string","label":"Source line","default":""},
+ {"id":"theme","type":"enum","label":"Theme","default":"dark","options":[{"value":"light","label":"light"},{"value":"dark","label":"dark"},{"value":"black","label":"black"}]},
+ {"id":"cues","type":"string","label":"Cues: JSON {word: seconds}","default":"{}"}
+]'>
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=1080, height=1920"/>
+<link rel="stylesheet" href="shared/lvn-hf.css"/>
+<script src="shared/gsap.min.js"></script><script src="shared/three.min.js"></script>
+<script src="shared/world-geo.js"></script><script src="shared/world-countries.js"></script><script src="shared/gazetteer.js"></script><script src="shared/lvn-hf.js"></script>
+<style>
+#cv{position:absolute;left:180px;top:420px;width:720px;height:520px}
+#cv canvas{width:720px;height:520px;display:block}
+#lbl{position:absolute;left:180px;top:420px;width:720px;height:520px;overflow:hidden;pointer-events:none}
+.lb{position:absolute;left:0;top:0;white-space:nowrap;line-height:1.2;font-size:28px;font-weight:600;color:var(--ink2);visibility:hidden;
+  text-shadow:0 0 5px var(--bg1),0 0 5px var(--bg1),0 0 2px var(--bg1)}
+.lb.city{font-size:32px;font-weight:800;color:var(--accent)}
+.lb.sel{font-weight:800;color:var(--ink)}
+.lb.sea{font-weight:600;color:var(--blue);letter-spacing:.06em}
+.lb.isl{font-weight:700;color:var(--accent)}
+.card{position:absolute;left:180px;top:950px;width:720px;height:146px;opacity:0}
+.card .l1{display:flex;align-items:baseline;gap:14px;white-space:nowrap;line-height:1.2;height:46px}
+.card .pl{font-size:40px;font-weight:800;color:var(--accent)}
+.card .co{font-size:28px;font-weight:600;color:var(--ink2)}
+.card .tx{font-size:30px;font-weight:600;line-height:1.2;color:var(--ink);margin-top:4px;height:73px;overflow:hidden}
+</style></head><body>
+<div id="root" class="mhf-page" data-composition-id="main" data-start="0" data-duration="__DUR__" data-width="1080" data-height="1920">
+<div id="title" class="mhf-title"></div>
+<div id="cv"></div><div id="lbl"></div><div id="cards"></div>
+<div id="src" class="mhf-source"></div>
+</div>
+<script>
+const H=window.LvnHF, V=H.vars(["stops"]), T=H.dur(), rad=Math.PI/180;
+const title=document.getElementById("title");title.innerHTML=H.accent(V.title||"");H.fitBox(title,176,40);
+const src=document.getElementById("src");src.textContent=V.source||"";H.fitBox(src,76,28);
+const P=H.theme(), WORLD=window.LvnWorld, GAZ=window.LvnGaz, GEO=window.LVN_WORLD;
+
+// ---- stops: a country (ISO code or name) or a city (gazetteer name or lat/lon). Anything unknown stops the render with a clear message (never a guessed place).
+if(!Array.isArray(V.stops)||!V.stops.length)throw new Error("world-globe-zoom: stops must be a non-empty list");
+const stops=V.stops.map((s,i)=>{
+  const at="world-globe-zoom: stops["+i+"]";
+  if((s.country!=null&&s.country!=="")===(s.city!=null&&s.city!==""))throw new Error(at+": give exactly one of country or city");
+  if(s.country!=null&&s.country!==""){
+    const c=WORLD.find(s.country);
+    if(!c)throw new Error(at+": unknown country \""+s.country+"\" (use an ISO code such as VN, JP or a country name)");
+    return {kind:"country",c,name:c.vi,sub:"",text:s.text||"",s,key:c.i};
+  }
+  const g=GAZ.find(s.city), lat=s.lat!=null?s.lat:g&&g.lat, lon=s.lon!=null?s.lon:g&&g.lon;
+  if(lat==null||lon==null)throw new Error(at+": unknown city \""+s.city+"\" (not in the gazetteer, no lat/lon)");
+  return {kind:"city",lat,lon,name:s.city,sub:g?g.country:"",text:s.text||"",s,key:s.city,c:g?WORLD.find(g.country):null};
+});
+
+// ---- geometry: decode once, triangulate once (ShapeUtils/earcut), subdivide long triangles so they follow the sphere. Nothing is rebuilt per frame.
+const xyz=(lat,lon,r)=>[r*Math.cos(lat*rad)*Math.sin(lon*rad),r*Math.sin(lat*rad),r*Math.cos(lat*rad)*Math.cos(lon*rad)];
+const COUNTRY={};for(const c of GEO.c)COUNTRY[c.i]=c;
+function ringOf(str,s){const a=str.split(","),r=[];let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=+a[i];y+=+a[i+1];r.push([x/s,y/s]);}return r;}
+const polysOf=(iso)=>{const c=COUNTRY[iso];return c?c.p.map((pl)=>pl.map((r)=>ringOf(r,c.s))):[];};
+function fillOf(isos,rFill){ // triangles (flat xyz) of the listed countries
+  const out=[],MAXE=2.0,stk=[];
+  const emit=(p,q,r)=>{out.push(...xyz(p[1],p[0],rFill),...xyz(q[1],q[0],rFill),...xyz(r[1],r[0],rFill));};
+  for(const iso of isos)for(const pl of polysOf(iso)){
+    const contour=pl[0].map((p)=>new THREE.Vector2(p[0],p[1])), holes=pl.slice(1).map((h)=>h.map((p)=>new THREE.Vector2(p[0],p[1])));
+    const all=contour.concat(...holes);
+    let faces;try{faces=THREE.ShapeUtils.triangulateShape(contour,holes);}catch(e){continue;}
+    for(const f of faces){
+      stk.push([all[f[0]].toArray(),all[f[1]].toArray(),all[f[2]].toArray()]);
+      while(stk.length){
+        const [p,q,r]=stk.pop(), a=Math.hypot(q[0]-p[0],q[1]-p[1]), b=Math.hypot(r[0]-q[0],r[1]-q[1]), c=Math.hypot(p[0]-r[0],p[1]-r[1]), m=Math.max(a,b,c);
+        if(m<=MAXE){emit(p,q,r);continue;}
+        const mid=(u,v)=>[(u[0]+v[0])/2,(u[1]+v[1])/2];
+        if(m===a){const d=mid(p,q);stk.push([p,d,r],[d,q,r]);}else if(m===b){const d=mid(q,r);stk.push([p,q,d],[p,d,r]);}else{const d=mid(r,p);stk.push([p,q,d],[d,q,r]);}
+      }
+    }
+  }
+  return new Float32Array(out);
+}
+function lineOf(isos,rLine){ // screen-space-width ribbons: per segment 4 vertices (own end, other end, side)
+  const pos=[],oth=[],sd=[],idx=[];let n=0;
+  const seg=(a,b)=>{
+    if(Math.abs(a[0])>179.9&&Math.abs(b[0])>179.9&&Math.sign(a[0])===Math.sign(b[0]))return; // the cut along the antimeridian
+    if(a[1]<-89.9&&b[1]<-89.9)return;
+    const A=xyz(a[1],a[0],rLine),B=xyz(b[1],b[0],rLine);
+    pos.push(...A,...A,...B,...B);oth.push(...B,...B,...A,...A);sd.push(-1,1,-1,1);
+    idx.push(n,n+1,n+2,n+1,n+3,n+2);n+=4;
+  };
+  for(const iso of isos)for(const pl of polysOf(iso))for(const r of pl)for(let i=0;i<r.length;i++)seg(r[i],r[(i+1)%r.length]);
+  const g=new THREE.BufferGeometry();
+  g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("other",new THREE.Float32BufferAttribute(oth,3));g.setAttribute("side",new THREE.Float32BufferAttribute(sd,1));
+  g.setIndex(idx);return g;
+}
+const css=(c)=>new THREE.Color().setStyle(c,THREE.LinearSRGBColorSpace); // raw sRGB values: the shaders below write them straight to the canvas
+const mix=(a,b,k)=>css(a).lerp(css(b),k);
+const W3=720,H3=520, TANV=Math.tan(14*rad), TANH=TANV*W3/H3;
+function surf(color,alpha,shade,r){
+  return new THREE.ShaderMaterial({uniforms:{col:{value:color},alpha:{value:alpha},shade:{value:shade}},transparent:alpha<1,depthWrite:alpha>=1,
+    vertexShader:"varying vec3 vP;varying vec3 vW;void main(){vP=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}",
+    fragmentShader:"uniform vec3 col;uniform float alpha;uniform float shade;varying vec3 vP;varying vec3 vW;void main(){vec3 n=normalize(vP);vec3 v=normalize(cameraPosition-vW);float d=max(dot(n,v),0.);float k=mix(1.,mix(.45,1.,smoothstep(0.,.5,d)),shade);gl_FragColor=vec4(col*k,alpha);}"});
+}
+function lines(color,alpha,width,transparent){
+  return new THREE.ShaderMaterial({uniforms:{col:{value:color},alpha:{value:alpha},px:{value:width},res:{value:new THREE.Vector2(W3,H3)}},transparent:!!transparent,depthWrite:!transparent,
+    vertexShader:"attribute vec3 other;attribute float side;uniform vec2 res;uniform float px;void main(){vec4 cp=projectionMatrix*viewMatrix*vec4(position,1.);vec4 cq=projectionMatrix*viewMatrix*vec4(other,1.);"+
+      "if(cp.w<1e-3||cq.w<1e-3){gl_Position=vec4(2.,2.,2.,1.);return;}vec2 sp=cp.xy/cp.w*res*.5;vec2 sq=cq.xy/cq.w*res*.5;vec2 d=normalize(sq-sp+1e-6);vec2 nn=vec2(-d.y,d.x);"+
+      "sp+=nn*side*px*.5-d*px*.5;gl_Position=vec4(sp/(res*.5)*cp.w,cp.z,cp.w);}",
+    fragmentShader:"uniform vec3 col;uniform float alpha;void main(){gl_FragColor=vec4(col,alpha);}"});
+}
+const canvas=document.createElement("canvas");document.getElementById("cv").appendChild(canvas);
+const sc=new THREE.Scene(), cam=new THREE.PerspectiveCamera(28,W3/H3,.01,30);
+const lightTheme=document.documentElement.dataset.theme==="light", oceanCol=lightTheme?mix(P.blue,"#FFFFFF",.68):mix(P.bg2,P.blue,.22), landCol=mix(P.paper,P.ink,.17), lineCol=mix(P.paper,P.ink,.5), hiCol=mix(P.paper,P.accent,.62), hiLine=css(P.accent);
+sc.add(new THREE.Mesh(new THREE.SphereGeometry(.997,72,48),surf(oceanCol,1,1)));
+const ALL=GEO.c.map((c)=>c.i);
+const fillGeo=new THREE.BufferGeometry();fillGeo.setAttribute("position",new THREE.BufferAttribute(fillOf(ALL,1),3));
+sc.add(new THREE.Mesh(fillGeo,surf(landCol,1,1)));
+const borders=new THREE.Mesh(lineOf(ALL,1.0012),lines(lineCol,1,1.6,false));borders.frustumCulled=false;sc.add(borders);
+const atmoU={col:{value:mix(P.blue,P.paper,.15)},fade:{value:1}};
+const atmo=new THREE.Mesh(new THREE.SphereGeometry(1.07,64,32),new THREE.ShaderMaterial({uniforms:atmoU,transparent:true,depthWrite:false,side:THREE.BackSide,
+  vertexShader:"varying vec3 vP;varying vec3 vW;void main(){vP=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}",
+  fragmentShader:"uniform vec3 col;uniform float fade;varying vec3 vP;varying vec3 vW;void main(){float d=abs(dot(normalize(vP),normalize(cameraPosition-vW)));float a=smoothstep(0.,.36,d)*(1.-smoothstep(.36,.75,d))*.7*fade;gl_FragColor=vec4(col,a);}"}));
+sc.add(atmo);
+
+// highlighted countries (a stop's country, or the country of a city stop): built once, faded in by the timeline
+const HL={};
+function addHL(iso){
+  if(!iso||HL[iso]||!COUNTRY[iso])return;
+  const fg=new THREE.BufferGeometry();fg.setAttribute("position",new THREE.BufferAttribute(fillOf([iso],1.0007),3));
+  const fm=new THREE.Mesh(fg,surf(hiCol,0,1));
+  const lm=new THREE.Mesh(lineOf([iso],1.0016),lines(hiLine,0,3,true));lm.frustumCulled=false;
+  sc.add(fm,lm);HL[iso]={fm,lm,v:0,dots:null};
+}
+stops.forEach((s)=>addHL(s.c&&s.c.i));
+// Vietnam: dots on the islands of Hoàng Sa and Trường Sa (east of 110.3E; smaller than a pixel at country zoom otherwise)
+if(HL.VN){
+  const pts=[];for(const pl of polysOf("VN")){const r=pl[0];let sx=0,sy=0;for(const p of r){sx+=p[0];sy+=p[1];}sx/=r.length;sy/=r.length;if(sx>=110.3)pts.push(...xyz(sy,sx,1.003));}
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pts,3));
+  HL.VN.dots=new THREE.Points(g,new THREE.PointsMaterial({color:css(P.accent),size:7,sizeAttenuation:false,transparent:true,opacity:0,depthWrite:false}));
+  HL.VN.dots.frustumCulled=false;sc.add(HL.VN.dots);
+}
+// city pins
+const pins=stops.map((s)=>{
+  if(s.kind!=="city")return null;
+  const A=xyz(s.lat,s.lon,1.004);
+  const dot=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:new THREE.Color(P.accent)}));dot.position.set(...A);dot.scale.setScalar(1e-4);sc.add(dot);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(.8,1,40),new THREE.MeshBasicMaterial({color:new THREE.Color(P.accent),transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));
+  ring.position.set(...A);ring.lookAt(A[0]*2,A[1]*2,A[2]*2);sc.add(ring);
+  return {dot,ring,A:new THREE.Vector3(...A)};
+});
+
+// ---- camera plan: the state is {lat, lon, L (camera to target), tilt}, a pure function of the timeline time (seek-safe)
+const CITY_L=.3, CITY_TILT=50*rad, GLOBE_L=3.3;
+function framing(s){
+  if(s.kind==="city")return {lat:s.lat,lon:s.lon,L:CITY_L*(s.s.zoom||1),tilt:CITY_TILT};
+  const f=s.c.fr, lat=(f[1]+f[3])/2, lon=(f[0]+f[2])/2, hl=(f[3]-f[1])/2*rad*1.28, hw=(f[2]-f[0])/2*Math.cos(lat*rad)*rad*1.28;
+  const L=Math.max(hl/TANV,hw/TANH)*1.12;
+  return {lat,lon,L:Math.min(GLOBE_L,Math.max(.3,L))*(s.s.zoom||1),tilt:0};
+}
+const ang=(a,b)=>Math.acos(Math.min(1,Math.max(-1,Math.sin(a.lat*rad)*Math.sin(b.lat*rad)+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.cos((a.lon-b.lon)*rad))));
+const DRIFT=.92; // slow push-in while holding
+const seqIn=[];
+{ // durations (scaled down together when the plan is longer than the slide)
+  const I=V.intro!=null?+V.intro:1.5, F=V.fly!=null?+V.fly:2, Hd=V.hold!=null?+V.hold:1.2;
+  const d=stops.map((s)=>({fly:s.s.fly!=null?+s.s.fly:F,hold:s.s.hold!=null?+s.s.hold:Hd}));
+  const total=I+d.reduce((a,x)=>a+x.fly+x.hold,0), k=Math.min(1,(T-.3)/total);
+  seqIn.push(I*k);d.forEach((x)=>seqIn.push(x.fly*k,x.hold*k));
+}
+const first=framing(stops[0]);
+const G0={lat:first.lat*.4,lon:first.lon-65,L:GLOBE_L,tilt:0}, G1={lat:first.lat*.4,lon:first.lon-48,L:GLOBE_L,tilt:0};
+const segs=[]; // {t0,t1,a,b,type,hump}
+let cur=G0, tt=0;
+segs.push({t0:0,t1:seqIn[0],a:G0,b:G1,type:"intro",hump:0});tt=seqIn[0];cur=G1;
+const arrive=[], flyStart=[], holdEnd=[];
+stops.forEach((s,i)=>{
+  const f=framing(s), tgt={lat:f.lat,lon:cur.lon+(((f.lon-cur.lon+540)%360)-180),L:f.L,tilt:f.tilt};
+  const flyD=seqIn[1+i*2], holdD=seqIn[2+i*2];
+  let t0=tt;const cue=H.cue(V,s.s.cue||(s.kind==="country"?s.s.country:s.s.city),null);
+  if(cue!=null&&cue>tt&&cue+flyD+holdD<=T-.1){t0=cue;segs.push({t0:tt,t1:cue,a:cur,b:cur,type:"hold",hump:0});}
+  const Lmid=Math.min(GLOBE_L,.35+ang(cur,tgt)*3.4), hump=Math.max(0,Math.log(Lmid)-Math.max(Math.log(cur.L),Math.log(tgt.L)));
+  flyStart.push(t0);
+  segs.push({t0,t1:t0+flyD,a:cur,b:tgt,type:"fly",hump});
+  arrive.push(t0+flyD);
+  const end={...tgt,L:tgt.L*DRIFT};
+  segs.push({t0:t0+flyD,t1:t0+flyD+holdD,a:tgt,b:end,type:"hold",hump:0});
+  holdEnd.push(t0+flyD+holdD);
+  tt=t0+flyD+holdD;cur=end;
+});
+if(tt<T)segs.push({t0:tt,t1:T,a:cur,b:{...cur,L:cur.L*.97},type:"hold",hump:0});
+const ease=(p)=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+function stateAt(t){
+  let s=segs[segs.length-1];for(const g of segs)if(t<=g.t1){s=g;break;}
+  const p=Math.min(1,Math.max(0,(t-s.t0)/Math.max(1e-6,s.t1-s.t0)));
+  const e=s.type==="intro"?1-Math.pow(1-p,2):s.type==="hold"?p:ease(p), a=s.a,b=s.b;
+  const l0=Math.log(a.L),l1=Math.log(b.L);
+  return {lat:a.lat+(b.lat-a.lat)*e,lon:a.lon+(b.lon-a.lon)*e,tilt:a.tilt+(b.tilt-a.tilt)*e,L:Math.exp(l0+(l1-l0)*e+s.hump*Math.sin(Math.PI*p))};
+}
+const v3=(a)=>new THREE.Vector3(a[0],a[1],a[2]);
+function setCamera(st){
+  const T0=v3(xyz(st.lat,st.lon,1)), north=v3([-Math.sin(st.lat*rad)*Math.sin(st.lon*rad),Math.cos(st.lat*rad),-Math.sin(st.lat*rad)*Math.cos(st.lon*rad)]);
+  const u=T0.clone().multiplyScalar(Math.cos(st.tilt)).addScaledVector(north,-Math.sin(st.tilt));
+  cam.position.copy(T0).addScaledVector(u,st.L);
+  cam.up.copy(north).multiplyScalar(Math.cos(st.tilt)).addScaledVector(T0,Math.sin(st.tilt));
+  cam.near=Math.max(.004,st.L*.2);cam.far=st.L+4;cam.lookAt(T0);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+}
+
+// ---- labels (HTML on top of the canvas; placed in render, hidden when behind the globe, outside the view or in the way of a stronger label)
+const lblRoot=document.getElementById("lbl");
+function mk(text,cls){const el=document.createElement("div");el.className="lb "+cls;el.textContent=text;lblRoot.appendChild(el);return el;}
+const SPECIAL=[ // names of the Vietnamese seas and island groups; always shown when the camera is close enough
+  {t:"Biển Đông",lat:13.6,lon:110.9,cls:"sea",a:"c"},
+  {t:"Quần đảo Hoàng Sa",lat:16.5,lon:112.1,cls:"isl",a:"t"},
+  {t:"Quần đảo Trường Sa",lat:9.9,lon:114.0,cls:"isl",a:"b"}
+].map((s)=>({...s,el:mk(s.t,s.cls)}));
+const cityLbl=stops.map((s)=>s.kind==="city"?mk(s.name,"city"):null);
+const selLbl=stops.map((s)=>s.kind==="country"?mk(s.name,"sel"):null);
+const AMB=WORLD.list.filter((c)=>COUNTRY[c.i]&&(c.fr[2]-c.fr[0])*(c.fr[3]-c.fr[1])>6).map((c)=>({c,el:mk(c.vi,"")}));
+const sm=(a,b,x)=>{const k=Math.min(1,Math.max(0,(x-a)/(b-a)));return k*k*(3-2*k);};
+const S={pop:stops.map(()=>0),hl:{},sel:stops.map(()=>0)};
+Object.keys(HL).forEach((k)=>{S.hl[k]=0;});
+function layout(st){
+  const cp=cam.position, CL=cp.length(), items=[];
+  const add=(el,lat,lon,a,alpha,prio)=>{if(alpha<=.01){el.style.visibility="hidden";return;}items.push({el,lat,lon,a,alpha,prio,w:el.offsetWidth,h:el.offsetHeight});};
+  stops.forEach((s,i)=>{
+    if(s.kind==="city")add(cityLbl[i],s.lat,s.lon,"r",Math.min(1,S.pop[i]*1.5),1);
+    else add(selLbl[i],s.c.ly,s.c.lx,"c",S.sel[i],2);
+  });
+  const near=1-sm(1.4,2.6,st.L);
+  for(const sp of SPECIAL)add(sp.el,sp.lat,sp.lon,sp.a,near,3);
+  const amb=1-sm(1.5,2.4,st.L);
+  if(amb>.01)for(const m of AMB){const sel=stops.some((s)=>s.c&&s.c.i===m.c.i&&s.kind==="country");if(sel){m.el.style.visibility="hidden";continue;}add(m.el,m.c.ly,m.c.lx,"c",amb,4);}
+  else for(const m of AMB)m.el.style.visibility="hidden";
+  items.sort((x,y)=>x.prio-y.prio);
+  const placed=[];
+  for(const it of items){
+    const Pw=v3(xyz(it.lat,it.lon,1.002)), face=Pw.clone().normalize().dot(cp.clone().sub(Pw).normalize());
+    let ok=false;
+    if(face>.1){
+      const [px,py]=H.project(cam,Pw.x,Pw.y,Pw.z,W3,H3);
+      const tryA=it.a==="r"?["r","l"]:[it.a];
+      for(const a of tryA){
+        const w=it.w,h=it.h;let x0,y0;
+        if(a==="c"){x0=px-w/2;y0=py-h/2;}else if(a==="t"){x0=px-w/2;y0=py-h-9;}else if(a==="b"){x0=px-w/2;y0=py+9;}else if(a==="r"){x0=px+12;y0=py-h/2;}else{x0=px-w-12;y0=py-h/2;}
+        if(x0<8||y0<8||x0+w>W3-8||y0+h>H3-8)continue;
+        if(placed.some((q)=>x0<q.x1+5&&x0+w>q.x0-5&&y0<q.y1+3&&y0+h>q.y0-3))continue;
+        placed.push({x0,y0,x1:x0+w,y1:y0+h});it.el.style.transform="translate("+x0.toFixed(1)+"px,"+y0.toFixed(1)+"px)";it.el.style.opacity=it.alpha.toFixed(3);ok=true;break;
+      }
+    }
+    it.el.style.visibility=ok?"visible":"hidden";
+  }
+}
+
+let R=null;
+function render(){
+  if(!R)return;
+  const t=tl.time(), st=stateAt(t);
+  setCamera(st);
+  const unit=2*TANV/H3;
+  pins.forEach((m,i)=>{
+    if(!m)return;
+    const cd=cam.position.distanceTo(m.A), pop=S.pop[i], k=((t-flyStart[i])*1.1)%1;
+    m.dot.scale.setScalar(Math.max(1e-4,pop*7*unit*cd));
+    const active=t>=arrive[i]-.3&&t<holdEnd[i];
+    if(active&&pop>.5){m.ring.material.opacity=.9*(1-k);m.ring.scale.setScalar((10+k*22)*unit*cd);}else m.ring.material.opacity=0;
+  });
+  for(const iso in HL){const h=HL[iso],v=S.hl[iso];h.fm.material.uniforms.alpha.value=v*.7;h.lm.material.uniforms.alpha.value=v;h.fm.visible=h.lm.visible=v>.01;
+    if(h.dots){h.dots.material.opacity=v*(1-sm(1.6,2.4,st.L));h.dots.visible=h.dots.material.opacity>.02;}}
+  atmoU.fade.value=1-sm(1.3,2.6,st.L);atmo.visible=atmoU.fade.value>.01;
+  R.render(sc,cam);
+  layout(st);
+}
+const tl=gsap.timeline({paused:true});
+tl.fromTo(src,{opacity:0},{opacity:1,duration:.6},.8);
+const cards=document.getElementById("cards");
+stops.forEach((s,i)=>{
+  const c=document.createElement("div");c.className="card";
+  c.innerHTML='<div class="l1"><span class="pl"></span><span class="co"></span></div><div class="tx"></div>';
+  c.querySelector(".pl").textContent=s.name;c.querySelector(".co").textContent=s.sub;c.querySelector(".tx").textContent=s.text;
+  cards.appendChild(c);
+  const pl=c.querySelector(".pl");let px=40;while(c.querySelector(".l1").scrollWidth>720&&px>28){px--;pl.style.fontSize=px+"px";}
+  H.fitBox(c.querySelector(".tx"),73,28);
+  const tin=Math.max(0,arrive[i]-.9), tout=i<stops.length-1?flyStart[i+1]:T;
+  tl.fromTo(c,{opacity:0,y:18},{opacity:1,y:0,duration:.4,ease:"power3.out",immediateRender:false},tin);
+  if(i<stops.length-1)tl.fromTo(c,{opacity:1},{opacity:0,duration:.25,immediateRender:false},Math.max(tin+.45,tout-.1));
+  if(s.kind==="city")tl.fromTo(S.pop,{[i]:0},{[i]:1,duration:.5,ease:"back.out(3)",immediateRender:false},Math.max(0,arrive[i]-.5));
+  else tl.fromTo(S.sel,{[i]:0},{[i]:1,duration:.5,immediateRender:false},Math.max(0,arrive[i]-.6));
+});
+const hlSeen={};
+stops.forEach((s,i)=>{const iso=s.c&&s.c.i;if(!iso||!HL[iso]||hlSeen[iso])return;hlSeen[iso]=1;
+  tl.fromTo(S.hl,{[iso]:0},{[iso]:1,duration:.9,ease:"power2.out",immediateRender:false},Math.max(0,arrive[i]-1.0));});
+tl.to({},{duration:.01},T-.01);
+R=H.three(canvas,W3,H3,tl,render);
+render();
+window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;tl.seek(0);
+</script></body></html>

@@ -2,17 +2,21 @@
   "name": "lam-video-ngan",
   "version": "0.1.0",
   "private": true,
-  "description": "A Claude Code skill that builds pain-first short vertical videos.",
+  "description": "Make short vertical videos (TikTok 9:16) in Claude Code with hyperframes templates and Remotion.",
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "setup": "npm install --prefix template && npm install",
-    "render:sample": "node scripts/make-video.mjs samples/sample.script.json out/sample",
+    "setup": "npm install && npm install --prefix template && node scripts/ensure-browser.mjs",
+    "templates": "node scripts/hf-templates.mjs",
+    "video:hf": "node scripts/hf-make.mjs",
+    "video:remotion": "node scripts/make-video.mjs",
+    "samples": "node scripts/render-samples.mjs",
     "frame-check": "node template/tools/frame-check.mjs",
     "check": "node scripts/check-env.mjs",
     "test": "node --test scripts/check-env.test.mjs"
   },
   "dependencies": {
+    "hyperframes": "0.10.46",
     "msedge-tts": "2.1.1"
   }
 }

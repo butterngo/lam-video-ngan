@@ -1,0 +1,9 @@
+{
+  "title": "Trái cây bán chạy *tuần này*",
+  "rows": [ { "label": "Xoài", "value": 128 }, { "label": "Cam", "value": 96 }, { "label": "Dưa hấu", "value": 81 }, { "label": "Ổi", "value": 64 }, { "label": "Chuối", "value": 52 } ],
+  "prefix": "",
+  "suffix": " kg",
+  "decimals": 0,
+  "highlight": 0,
+  "source": "Nguồn: số liệu minh hoạ"
+}

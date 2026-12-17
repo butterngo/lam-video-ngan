@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="vi" data-theme="light" data-resolution="portrait" data-composition-variables='[
+ {"id":"title","type":"string","label":"Line above the scene (*word* = accent)","default":""},
+ {"id":"youngText","type":"string","label":"Line while young","default":""},
+ {"id":"oldText","type":"string","label":"Line once aged","default":""},
+ {"id":"ageAt","type":"number","label":"Second the ageing completes (0 = 45 % of the clip)","default":0},
+ {"id":"sitAt","type":"number","label":"Second they sit on the bench (0 = 82 % of the clip)","default":0},
+ {"id":"child","type":"string","label":"Optional baby: JSON {appearAt, growsAt?} or null","default":"null"},
+ {"id":"pulseSec","type":"number","label":"Seconds per beat (0 = about 1 s per step)","default":0},
+ {"id":"drop","type":"number","label":"Pixels to move the picture down","default":0},
+ {"id":"theme","type":"enum","label":"Theme","default":"light","options":[{"value":"light","label":"light"},{"value":"dark","label":"dark"},{"value":"black","label":"black"}]},
+ {"id":"cues","type":"string","label":"Cues: JSON {word: seconds}","default":"{}"}
+]'>
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=1080, height=1920"/>
+<link rel="stylesheet" href="shared/lvn-hf.css"/>
+<script src="shared/gsap.min.js"></script><script src="shared/lvn-hf.js"></script>
+<style>
+html[data-theme="light"]{--ground:#EFCF9E}
+html[data-theme="dark"],html[data-theme="black"]{--ground:#2E2420}
+html[data-theme="light"] .acc{color:#C9500C}
+#title{height:92px;font-size:64px;text-align:center}
+#sky{position:absolute;left:0;top:360px;width:1080px;height:750px;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 100%)}
+#art{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.cap{position:absolute;left:180px;top:1096px;width:720px;height:76px;text-align:center;font-size:52px;line-height:1.15;font-weight:700;color:var(--ink);opacity:0}
+</style></head><body>
+<div id="root" class="mhf-page" data-composition-id="main" data-start="0" data-duration="__DUR__" data-width="1080" data-height="1920">
+<div id="title" class="mhf-title"></div>
+<div id="shift" style="position:absolute;left:0;top:0;width:1080px;height:1920px">
+<div id="sky"></div>
+<svg id="art" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+ <defs><path id="heart" d="M0,34 C-70,-8 -44,-62 0,-28 C44,-62 70,-8 0,34 Z"/>
+  <radialGradient id="gSun"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".55" stop-color="#FFD36B"/><stop offset="1" stop-color="#FFD36B" stop-opacity="0"/></radialGradient></defs>
+ <circle id="sun" r="150" fill="url(#gSun)"/>
+ <path d="M0,1010 C120,900 260,900 380,975 C520,880 700,900 820,960 C920,900 1010,930 1080,970 L1080,1010 Z" fill="#E9A97F" opacity=".55"/>
+ <path d="M0,1010 C160,950 300,965 450,1000 C600,960 800,950 1080,1000 L1080,1010 Z" fill="#D9886A" opacity=".5"/>
+ <g id="decor"></g>
+ <ellipse cx="540" cy="1190" rx="760" ry="180" style="fill:var(--ground)"/>
+ <g id="bench"></g>
+ <g id="figs"></g><g id="hands"></g><g id="kid"></g><g id="fx"></g>
+</svg>
+<div id="capY" class="cap"></div><div id="capO" class="cap"></div>
+</div>
+</div>
+<script>
+const H=window.LvnHF, V=H.vars(["child"]), T=H.dur();
+document.getElementById("shift").style.transform="translateY("+(V.drop||0)+"px)";
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), NS="http://www.w3.org/2000/svg", $=id=>document.getElementById(id);
+const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+const lerpC=(a,b,f)=>{const x=hex(a),y=hex(b);return "rgb("+x.map((v,i)=>Math.round(v+(y[i]-v)*f)).join(",")+")";};
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const title=$("title");
+if(V.title){title.innerHTML=H.accent(V.title);H.fitBox(title,92,36);}else title.style.display="none";
+const capY=$("capY"), capO=$("capO");capY.textContent=V.youngText||"";capO.textContent=V.oldText||"";H.fitBox(capY,76,28);H.fitBox(capO,76,28);
+const AGE=Math.max(1,Math.min(V.ageAt>0?V.ageAt:T*.45,T-1.8));
+const CH=V.child&&typeof V.child==="object"?V.child:null;
+const SIT=Math.max(AGE+(CH?.8:1),Math.min(V.sitAt>0?V.sitAt:T*.82,T-.4));
+const CAP=CH?Math.max(.3,Math.min(CH.appearAt,T-.6)):0, CGR=CH&&CH.growsAt>CAP+.4?Math.min(CH.growsAt,T-.5):0;
+const P=V.pulseSec>0?V.pulseSec:0, STEP=P?P*2:1.0; // one full walk cycle = two steps = two beats
+const mk=(tag,at,parent)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);parent&&parent.appendChild(e);return e;};
+const GY=1010, MAN="#4E3228", WOM="#7B3F45", GREY="#CBBFB4", CHILD="#A8573D", WOOD="#8B5A3C", WOOD2="#6B452F";
+// scenery: a few round trees, a lamp post
+[[120,1.0],[960,.8],[1040,1.15],[250,.6]].forEach(([x,s])=>{const g=mk("g",{transform:"translate("+x+" "+GY+") scale("+s+")"},$("decor"));
+ mk("rect",{x:-8,y:-130,width:16,height:130,fill:"#8A5A44",opacity:.75},g);mk("circle",{cx:0,cy:-170,r:62,fill:"#C98A5E",opacity:.6},g);mk("circle",{cx:-34,cy:-140,r:40,fill:"#D9A070",opacity:.55},g);});
+// bench (static, behind the couple)
+const bench=$("bench");bench.setAttribute("transform","translate(540 "+GY+")");
+mk("rect",{x:-170,y:-160,width:340,height:16,rx:6,fill:WOOD2},bench);mk("rect",{x:-170,y:-130,width:340,height:16,rx:6,fill:WOOD2},bench);
+mk("rect",{x:-160,y:-170,width:14,height:100,rx:5,fill:WOOD2},bench);mk("rect",{x:146,y:-170,width:14,height:100,rx:5,fill:WOOD2},bench);
+mk("rect",{x:-176,y:-74,width:352,height:18,rx:7,fill:WOOD},bench);mk("rect",{x:-150,y:-58,width:14,height:58,fill:WOOD2},bench);mk("rect",{x:136,y:-58,width:14,height:58,fill:WOOD2},bench);
+// figures
+function fig(kind,parent){
+  const col=kind==="m"?MAN:kind==="c"?CHILD:WOM, o={kind,col}, g=mk("g",{},parent||$("figs"));o.g=g;
+  const lw=kind==="w"?15:22;
+  o.legB=mk("line",{stroke:col,"stroke-width":lw,"stroke-linecap":"round",opacity:.85},g);
+  o.legF=mk("line",{stroke:col,"stroke-width":lw,"stroke-linecap":"round"},g);
+  o.body=mk("g",{},g);
+  o.armO=mk("line",{stroke:col,"stroke-width":kind==="w"?13:17,"stroke-linecap":"round"},o.body);
+  if(kind!=="w")mk("rect",{x:-26,y:-232,width:52,height:108,rx:20,fill:col},o.body);
+  else{mk("ellipse",{cx:-10,cy:-246,rx:22,ry:40,fill:"#5E2F36"},o.body);mk("path",{d:"M-21,-228 L21,-228 L42,-92 L-42,-92 Z",fill:col,stroke:col,"stroke-width":10,"stroke-linejoin":"round"},o.body);}
+  o.bun=kind==="w"?mk("circle",{cx:-26,cy:-274,r:13,fill:GREY,opacity:0},o.body):null;
+  o.head=mk("circle",{cx:kind!=="w"?0:3,cy:kind!=="w"?-262:-260,r:kind!=="w"?26:24,fill:col},o.body);
+  o.cane=kind==="m"?mk("path",{d:"M0,0 L0,-118 Q0,-140 -17,-140",fill:"none",stroke:"#6B452F","stroke-width":8,"stroke-linecap":"round",opacity:0},g):null;
+  return o;
+}
+function sitFig(kind){
+  const col=kind==="m"?MAN:WOM, g=mk("g",{opacity:0},$("figs")), o={kind,col,g};
+  mk("line",{x1:60,y1:-86,x2:60,y2:-8,stroke:col,"stroke-width":kind==="m"?20:15,"stroke-linecap":"round"},g);
+  mk("line",{x1:50,y1:-6,x2:84,y2:-6,stroke:col,"stroke-width":14,"stroke-linecap":"round"},g);
+  mk("line",{x1:0,y1:-86,x2:60,y2:-86,stroke:col,"stroke-width":kind==="m"?26:20,"stroke-linecap":"round"},g);
+  const b=mk("g",{transform:"rotate(7 0 -90)"},g);
+  if(kind==="m")mk("rect",{x:-25,y:-226,width:50,height:140,rx:20,fill:col},b);
+  else{mk("ellipse",{cx:-10,cy:-244,rx:21,ry:38,fill:"#5E2F36"},b);mk("path",{d:"M-19,-224 L19,-224 L30,-86 L-30,-86 Z",fill:col,stroke:col,"stroke-width":10,"stroke-linejoin":"round"},b);
+    mk("path",{d:"M-30,-98 L64,-98 L66,-74 L-30,-74 Z",fill:col,stroke:col,"stroke-width":8,"stroke-linejoin":"round"},g);mk("circle",{cx:-25,cy:-270,r:12,fill:GREY},b);}
+  mk("circle",{cx:4,cy:-258,r:kind==="m"?25:23,fill:GREY},b);
+  mk("line",{x1:0,y1:-210,x2:34,y2:-120,stroke:col,"stroke-width":kind==="m"?16:12,"stroke-linecap":"round"},b);
+  if(kind==="m")mk("path",{d:"M-40,-4 L-40,-112 Q-40,-128 -54,-128",fill:"none",stroke:"#6B452F","stroke-width":8,"stroke-linecap":"round"},g);
+  return o;
+}
+const M=fig("m"), W=fig("w"), SM=sitFig("m"), SW=sitFig("w");
+const armIn=[mk("line",{stroke:MAN,"stroke-width":17,"stroke-linecap":"round"},$("hands")),mk("line",{stroke:WOM,"stroke-width":13,"stroke-linecap":"round"},$("hands"))];
+const BABY=CH?mk("g",{opacity:0},$("kid")):null;
+if(BABY){mk("ellipse",{cx:0,cy:12,rx:30,ry:40,fill:"#EBC49A",stroke:"#B5705A","stroke-width":5},BABY);mk("path",{d:"M-24,2 Q0,22 24,2",fill:"none",stroke:"#B5705A","stroke-width":5,"stroke-linecap":"round"},BABY);mk("circle",{cx:0,cy:-34,r:17,fill:"#B5705A"},BABY);}
+const KID=CH&&CGR?fig("c",$("kid")):null;
+const kflash=CH?mk("circle",{fill:"none",stroke:"#FFB3A0","stroke-width":6,opacity:0},$("fx")):null;
+const sparks=[];for(let i=0;i<12;i++)sparks.push({el:mk("path",{d:"M0,-16 L4,-4 L16,0 L4,4 L0,16 L-4,4 L-16,0 L-4,-4 Z",fill:i%2?"#FFE08A":"#FFB3A0"},$("fx")),a:i/12*Math.PI*2,d:210+(i%3)*50});
+const flash=mk("circle",{cx:540,cy:760,r:100,fill:"none",stroke:"#FFD27A","stroke-width":8,opacity:0},$("fx"));
+const hrt=mk("use",{href:"#heart",fill:"#E5566D"},$("fx"));
+const WALK_END=SIT-.15, X0=250, X1=540;
+const cx=t=>X0+(X1-X0)*(()=>{const u=clamp(t/WALK_END,0,1);return u<.8?u/.8*.8*(1-.0):0.8+0.2*Math.sin((u-.8)/.2*Math.PI/2);})();
+const SKY=[[0,"#FFEFC2","#FFD9A8"],[.55,"#FFD9A0","#FFB98A"],[1,"#F7A58A","#E57E78"]];
+function skyAt(p){let i=p<SKY[1][0]?0:1;const a=SKY[i],b=SKY[i+1],f=clamp((p-a[0])/(b[0]-a[0]),0,1);return [lerpC(a[1],b[1],f),lerpC(a[2],b[2],f)];}
+const sky=$("sky"), sun=$("sun");
+function drawWalker(o,x,t,age,swingK,mul){
+  mul=mul||1;
+  const ph=(t/STEP)*Math.PI*2, sw=(24-13*age)*swingK, s=(1-.09*age)*mul, stoop=.2*age, L=o.kind!=="w"?128:100, hipY=o.kind!=="w"?-128:-100;
+  const bob=-Math.abs(Math.sin(ph))*5*swingK*s;
+  const a=Math.sin(ph)*sw*Math.PI/180, b=-a;
+  o.g.setAttribute("transform","translate("+x+" "+(GY+bob)+") scale("+s+")");
+  const leg=(e,r)=>{e.setAttribute("x1",0);e.setAttribute("y1",hipY);e.setAttribute("x2",L*Math.sin(r));e.setAttribute("y2",hipY+L*Math.cos(r));};
+  leg(o.legF,a);leg(o.legB,b);
+  o.body.setAttribute("transform","rotate("+(stoop*180/Math.PI)+" 0 -128)");
+  const ao=-a*1.2;o.armO.setAttribute("x1",0);o.armO.setAttribute("y1",-222);o.armO.setAttribute("x2",108*Math.sin(ao));o.armO.setAttribute("y2",-222+108*Math.cos(ao));
+  o.head.setAttribute("fill",lerpC(o.col,GREY,clamp(age*1.1,0,1)*.8));
+  if(o.bun)o.bun.setAttribute("opacity",String(age));
+  if(o.cane){const ca=clamp(age*3-2,0,1); o.cane.setAttribute("opacity",String(ca));const ang=.18*Math.sin(ph)*.4;
+    o.cane.setAttribute("transform","translate("+(-44*s)+" 0) rotate("+(ang*57)+" 0 0) scale("+s+")");}
+  // shoulder (screen) for the inner arm, after the stoop
+  const sh=[x+Math.sin(stoop)*94*s, GY+bob+s*(-128-94*Math.cos(stoop))];
+  return sh;
+}
+function draw(t){
+  const p=t/T, [top,bot]=skyAt(p), fin=clamp(t/.35,0,1);
+  sky.style.background="linear-gradient(180deg,"+top+" 0%,"+bot+" 100%)";sky.style.opacity=.65*fin;
+  const sx=130+820*p, sy=GY-130-430*Math.sin(Math.PI*p);
+  sun.setAttribute("cx",sx);sun.setAttribute("cy",sy);sun.setAttribute("opacity",String(fin));
+  const age=ease(clamp((t-(AGE-.6))/.6,0,1)), sitting=t>=SIT;
+  const x=cx(t), speed=t<WALK_END?1:0;
+  // walking pair, centred on x, 140 px apart (man left)
+  const shM=drawWalker(M,x-70,t,age,speed),shW=drawWalker(W,x+70,t,age,speed);
+  M.g.setAttribute("opacity",sitting?"0":"1");W.g.setAttribute("opacity",sitting?"0":"1");
+  const ws=sitting?0:1;
+  const handY=GY-146-Math.abs(Math.sin((t/STEP)*Math.PI*2))*3;
+  armIn[0].setAttribute("opacity",String(ws));armIn[1].setAttribute("opacity",String(ws));
+  armIn[0].setAttribute("x1",shM[0]);armIn[0].setAttribute("y1",shM[1]);armIn[0].setAttribute("x2",x);armIn[0].setAttribute("y2",handY);
+  armIn[1].setAttribute("x1",shW[0]);armIn[1].setAttribute("y1",shW[1]);armIn[1].setAttribute("x2",x);armIn[1].setAttribute("y2",handY);
+  // seated pair
+  const sp=clamp((t-SIT)/.25,0,1), drop=(1-sp)*-18;
+  SM.g.setAttribute("opacity",String(sp));SW.g.setAttribute("opacity",String(sp));
+  SM.g.setAttribute("transform","translate(470 "+(GY+drop)+")");SW.g.setAttribute("transform","translate(610 "+(GY+drop)+") scale(-1 1)");
+  if(sitting){armIn[0].setAttribute("opacity","1");armIn[1].setAttribute("opacity","1");
+    armIn[0].setAttribute("x1",476);armIn[0].setAttribute("y1",GY-208);armIn[0].setAttribute("x2",538);armIn[0].setAttribute("y2",GY-118);
+    armIn[1].setAttribute("x1",604);armIn[1].setAttribute("y1",GY-206);armIn[1].setAttribute("x2",542);armIn[1].setAttribute("y2",GY-118);
+    armIn[0].setAttribute("opacity",String(sp));armIn[1].setAttribute("opacity",String(sp));}
+  // the ageing moment: ring of light and sparks over the pair
+  const w=(t-AGE)/.9;
+  flash.setAttribute("cx",x);flash.setAttribute("cy",GY-170);
+  flash.setAttribute("opacity",w>=0&&w<1?String(.85*(1-w)):"0");flash.setAttribute("r",String(90+260*(1-Math.pow(1-clamp(w,0,1),3))));
+  sparks.forEach(s=>{if(w<0||w>1){s.el.setAttribute("opacity","0");return;}const e=1-Math.pow(1-w,3);
+    s.el.setAttribute("opacity",String(1-w));s.el.setAttribute("transform","translate("+(x+Math.cos(s.a)*s.d*e)+" "+(GY-170+Math.sin(s.a)*s.d*e*.8)+") scale("+(.8+.5*Math.sin(Math.PI*w))+") rotate("+(w*90)+")");});
+  // heart above the seated pair, on the beat
+  const hw=t-SIT;
+  if(hw>=0){const ph=P?(hw%P)/P:0, pulse=P?.16*Math.exp(-ph*6):.05*Math.sin(hw*5), rise=Math.min(1,hw/.8), pop=1+.5*Math.exp(-hw*8)*Math.cos(hw*20);
+    hrt.setAttribute("opacity","1");hrt.setAttribute("transform","translate(540 "+(GY-330-70*(1-Math.pow(1-rise,3))+Math.sin(hw*2)*6)+") scale("+(1.5*pop*(1+pulse))+")");}
+  else hrt.setAttribute("opacity","0");
+  if(CH){
+    const bw=t-CAP, babyOn=t>=CAP&&(!CGR||t<CGR);
+    const bx=sitting?540:x, by=sitting?GY-124:GY-152-Math.abs(Math.sin((t/STEP)*Math.PI*2))*3*speed;
+    if(babyOn){const pop=1+.5*Math.exp(-bw*8)*Math.cos(bw*20), pb=P?.07*Math.exp(-((((t-CAP)%P)+P)%P/P)*6):0;
+      BABY.setAttribute("opacity","1");BABY.setAttribute("transform","translate("+bx+" "+by+") scale("+(.95*pop*(1+pb))+")");}else BABY.setAttribute("opacity","0");
+    [CAP,CGR].forEach((k,i)=>{if(!k)return;const w2=(t-k)/.7;if(w2>=0&&w2<1&&i===(t>=CGR&&CGR?1:0)){kflash.setAttribute("cx",bx);kflash.setAttribute("cy",by);kflash.setAttribute("r",String(30+120*(1-Math.pow(1-w2,3))));kflash.setAttribute("opacity",String(.8*(1-w2)));}else if(i===(t>=CGR&&CGR?1:0)&&!(w2>=0&&w2<1))kflash.setAttribute("opacity","0");});
+    if(KID){
+      const on=t>=CGR, gp=clamp((t-CGR)/.35,0,1), grow=.56+.16*clamp((t-CGR)/Math.max(.5,T-CGR),0,1);
+      KID.g.setAttribute("opacity",on?String(gp):"0");
+      if(on){const kx=sitting?700:x, kk=sitting?0:speed;drawWalker(KID,kx,t+.25,0,kk,grow*(.8+.2*gp));}
+    }
+  }
+  // lines of text: young until the ageing, old after it
+  const yo=1-clamp((t-AGE+.35)/.3,0,1), oo=clamp((t-AGE-.05)/.4,0,1);
+  capY.style.opacity=yo*fin;capO.style.opacity=oo;capO.style.transform="translateY("+(1-oo)*16+"px)";
+}
+const tl=gsap.timeline({paused:true}), Q={t:0};
+tl.to(Q,{t:T,duration:T,ease:"none",onUpdate:()=>draw(Q.t)},0);
+tl.to({},{duration:.01},T-.01);
+window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;draw(0);tl.seek(0);
+</script></body></html>

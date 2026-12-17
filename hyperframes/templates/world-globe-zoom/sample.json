@@ -1,0 +1,10 @@
+{
+  "title": "Từ *địa cầu* tới Việt Nam",
+  "stops": [
+    { "country": "VN", "text": "Việt Nam, với Hoàng Sa và Trường Sa" },
+    { "city": "Hà Nội", "text": "Thủ đô, miền Bắc" },
+    { "city": "Đà Nẵng", "text": "Thành phố biển miền Trung" },
+    { "city": "TP.HCM", "text": "Đầu tàu kinh tế phía Nam" }
+  ],
+  "source": "Bản đồ: Natural Earth (phạm vi công cộng)"
+}

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="vi" data-theme="light" data-resolution="portrait" data-composition-variables='[
+ {"id":"title","type":"string","label":"Line above the dial (*word* = accent)","default":"Rồi *thời gian* trôi"},
+ {"id":"from","type":"number","label":"Start value","default":0},
+ {"id":"to","type":"number","label":"Final value","default":50},
+ {"id":"unit","type":"string","label":"Label under the number","default":"năm"},
+ {"id":"caption","type":"string","label":"Line shown once the number lands","default":""},
+ {"id":"yearsPerTurn","type":"number","label":"Values per turn of the dial hand","default":10},
+ {"id":"startAt","type":"number","label":"Second the count starts","default":0.3},
+ {"id":"momentAt","type":"number","label":"Second the number lands (0 = 62 % of the clip)","default":0},
+ {"id":"pulseSec","type":"number","label":"Seconds per beat for the pulse after landing (0 = none)","default":0},
+ {"id":"drop","type":"number","label":"Pixels to move the picture down","default":0},
+ {"id":"theme","type":"enum","label":"Theme","default":"light","options":[{"value":"light","label":"light"},{"value":"dark","label":"dark"},{"value":"black","label":"black"}]},
+ {"id":"cues","type":"string","label":"Cues: JSON {word: seconds}","default":"{}"}
+]'>
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=1080, height=1920"/>
+<link rel="stylesheet" href="shared/lvn-hf.css"/>
+<script src="shared/gsap.min.js"></script><script src="shared/lvn-hf.js"></script>
+<style>
+#title{height:92px;font-size:64px;text-align:center}
+#glow{position:absolute;left:100px;top:270px;width:880px;height:880px;border-radius:50%;opacity:.32}
+#dial{position:absolute;left:180px;top:350px;width:720px;height:720px}
+#num{position:absolute;left:230px;top:520px;width:620px;height:300px;text-align:center;font-size:270px;line-height:300px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+#unit{position:absolute;left:330px;top:820px;width:420px;height:80px;text-align:center;font-size:64px;line-height:80px;font-weight:700;color:var(--ink)}
+#cap{position:absolute;left:180px;top:1092px;width:720px;height:80px;text-align:center;font-size:54px;line-height:1.15;font-weight:700;color:var(--ink);opacity:0}
+html[data-theme="light"] .acc{color:#C9500C}
+.hb{position:absolute;left:0;top:0;width:60px;height:60px;margin:-30px 0 0 -30px;opacity:0}
+</style></head><body>
+<div id="root" class="mhf-page" data-composition-id="main" data-start="0" data-duration="__DUR__" data-width="1080" data-height="1920">
+<div id="title" class="mhf-title"></div>
+<div id="shift" style="position:absolute;left:0;top:0;width:1080px;height:1920px">
+<div id="glow"></div>
+<svg id="dial" viewBox="0 0 720 720" xmlns="http://www.w3.org/2000/svg">
+ <g id="ticks"></g>
+ <g id="arcs" fill="none" stroke-width="30" stroke-linecap="round"></g>
+ <g id="hand" data-layout-allow-occlusion="true"><line x1="360" y1="360" x2="360" y2="634" stroke="transparent" stroke-width="6"/><line x1="360" y1="360" x2="360" y2="86" stroke="#6B3E2E" stroke-width="6" stroke-linecap="round" opacity=".55"/><circle cx="360" cy="70" r="20" fill="#F5A623"/><circle cx="360" cy="70" r="9" fill="#FFF4D6"/></g>
+ <circle cx="360" cy="360" r="10" fill="#6B3E2E" opacity=".7"/>
+ <circle id="ring" cx="360" cy="360" r="300" fill="none" stroke="#F26B1D" stroke-width="6" opacity="0"/>
+</svg>
+<div id="hearts"></div>
+<div id="num"></div><div id="unit"></div><div id="cap"></div>
+</div>
+</div>
+<script>
+const H=window.LvnHF, V=H.vars([]), T=H.dur();
+document.getElementById("shift").style.transform="translateY("+(V.drop||0)+"px)";
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const title=document.getElementById("title");
+if(V.title){title.innerHTML=H.accent(V.title);H.fitBox(title,92,36);}else title.style.display="none";
+const unit=document.getElementById("unit");unit.textContent=V.unit||"";H.fit(unit,28);
+const cap=document.getElementById("cap");cap.textContent=V.caption||"";H.fitBox(cap,80,28);
+const from=Math.min(V.from,V.to-1), to=V.to, ypt=Math.max(1,V.yearsPerTurn||10);
+const start=clamp(V.startAt==null?.3:V.startAt,0,Math.max(0,T-1.5));
+const M=Math.max(start+.6,Math.min(V.momentAt>0?V.momentAt:T*.62,T-.9));
+const SEASON=["#F29CB0","#F5B83D","#E8742A","#B7C4DC"]; // spring, summer, autumn, winter (clockwise from the top)
+const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+const mix=(a,b,f)=>{const x=hex(a),y=hex(b);return "rgb("+x.map((v,i)=>Math.round(v+(y[i]-v)*f)).join(",")+")";};
+// dial: four season arcs and 40 ticks
+const NS="http://www.w3.org/2000/svg", pt=(a,r)=>[360+r*Math.sin(a*Math.PI/180),360-r*Math.cos(a*Math.PI/180)];
+SEASON.forEach((c,i)=>{const a0=i*90+7,a1=i*90+83,p0=pt(a0,300),p1=pt(a1,300);
+ const p=document.createElementNS(NS,"path");p.setAttribute("d","M"+p0.join(" ")+" A300 300 0 0 1 "+p1.join(" "));p.setAttribute("stroke",c);document.getElementById("arcs").appendChild(p);});
+for(let i=0;i<40;i++){const a=document.createElementNS(NS,"line"),p0=pt(i*9,252),p1=pt(i*9,i%10===0?226:238);
+ a.setAttribute("x1",p0[0]);a.setAttribute("y1",p0[1]);a.setAttribute("x2",p1[0]);a.setAttribute("y2",p1[1]);a.setAttribute("stroke","#6B3E2E");a.setAttribute("stroke-width",i%10===0?5:3);a.setAttribute("stroke-linecap","round");a.setAttribute("opacity",".28");document.getElementById("ticks").appendChild(a);}
+// burst hearts
+const HEART="M0,16 C-33,-4 -21,-30 0,-14 C21,-30 33,-4 0,16 Z";
+const burst=[];
+for(let i=0;i<14;i++){const s=document.createElementNS(NS,"svg");s.setAttribute("viewBox","-36 -36 72 72");s.setAttribute("class","hb");
+ const p=document.createElementNS(NS,"path");p.setAttribute("d",HEART);p.setAttribute("fill",i%3===0?"#F5A623":i%3===1?"#E5566D":"#F29CB0");s.appendChild(p);
+ document.getElementById("hearts").appendChild(s);burst.push({el:s,a:(i/14)*Math.PI*2+.2,d:230+(i%3)*50,sz:.7+(i%4)*.18});}
+const num=document.getElementById("num"), hand=document.getElementById("hand"), glow=document.getElementById("glow"), ring=document.getElementById("ring"), dial=document.getElementById("dial");
+const CX=540, CY=710;
+function draw(t){
+  const k=clamp((t-start)/(M-start),0,1), v=Math.round(from+(to-from)*Math.pow(k,1.7));
+  num.textContent=String(v);
+  const ang=((v-from)/ypt)*360;
+  hand.style.transformOrigin="360px 360px";hand.style.transform="rotate("+ang+"deg)";
+  const q=((ang%360)+360)%360/90, i=Math.floor(q)%4, c=mix(SEASON[i],SEASON[(i+1)%4],q-Math.floor(q));
+  glow.style.background="radial-gradient(circle, "+c+" 0%, transparent 68%)";
+  const land=t>=M;
+  
+  let s=1;
+  if(land){const ph=V.pulseSec>0?((t-M)%V.pulseSec)/V.pulseSec:(t-M)/.5, first=(V.pulseSec>0?(t-M)<V.pulseSec:true);
+   s=1+(first?.16:.06)*Math.exp(-ph*6);}
+  num.style.transform="scale("+s+")";unit.style.transform="scale("+(1+(s-1)*.5)+")";
+  const din=clamp(t/.5,0,1);dial.style.opacity=.15+.85*din;dial.style.transform="scale("+(.94+.06*din)+")";
+  // landing burst + ring
+  const u=clamp((t-M)/1.0,0,1);
+  ring.setAttribute("opacity",t>=M&&u<1?String(.8*(1-u)):"0");ring.setAttribute("r",String(300*(.9+.35*u)));
+  burst.forEach(b=>{if(t<M||u>=1){b.el.style.opacity=0;return;}
+   const e=1-Math.pow(1-u,3), x=CX+Math.cos(b.a)*b.d*e, y=CY+Math.sin(b.a)*b.d*e;
+   b.el.style.opacity=String(Math.sin(Math.PI*Math.min(1,u*1.15)));b.el.style.transform="translate("+x+"px,"+y+"px) scale("+b.sz*(.6+.6*e)+") rotate("+(e*30*(b.a>3?1:-1))+"deg)";});
+  const cp=clamp((t-M-.15)/.45,0,1);cap.style.opacity=cp;cap.style.transform="translateY("+(1-cp)*18+"px)";
+}
+const tl=gsap.timeline({paused:true}), P={t:0};
+tl.to(P,{t:T,duration:T,ease:"none",onUpdate:()=>draw(P.t)},0);
+tl.to({},{duration:.01},T-.01);
+window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;draw(0);tl.seek(0);
+</script></body></html>

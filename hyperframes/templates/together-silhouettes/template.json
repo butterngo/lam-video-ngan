@@ -1,0 +1,80 @@
+{
+  "id": "together-silhouettes",
+  "version": "1.0.0",
+  "title": "Hai bóng bên nhau, từ trẻ đến già",
+  "whenToUse": "Growing old together: two faceless silhouettes walk hand in hand while the sun crosses the sky, age into an older couple (cane, grey hair) on a chosen second, then sit on a bench; one line before and one after. Warm and abstract, no faces",
+  "from": "original art (inline SVG), no third-party code",
+  "webgl": false,
+  "minSec": 4,
+  "maxSec": 14,
+  "sampleSec": 8,
+  "renderSecPer10s": 14,
+  "params": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "title": {
+        "type": "string",
+        "maxLength": 36,
+        "description": "Line above the scene; *word* = accent colour"
+      },
+      "youngText": {
+        "type": "string",
+        "maxLength": 40,
+        "description": "Line under the scene while they are young"
+      },
+      "oldText": {
+        "type": "string",
+        "maxLength": 40,
+        "description": "Line under the scene once they have aged"
+      },
+      "ageAt": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 30,
+        "description": "Second the ageing completes (flash of light, cane, grey hair): put this on a beat; 0 = 45 % of the clip"
+      },
+      "sitAt": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 30,
+        "description": "Second the old couple sits down on the bench: put this on a beat; 0 = 82 % of the clip, at least 1 s after ageAt (0.8 s when there is a child)"
+      },
+      "pulseSec": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 3,
+        "description": "Seconds per beat: one step per beat and the heart pulses on the beat; 0 = about one step per second"
+      },
+      "child": {
+        "type": "object",
+        "required": [
+          "appearAt"
+        ],
+        "additionalProperties": false,
+        "description": "Optional baby: appears held between the couple on appearAt (a beat); on growsAt it becomes a small child who walks with them (then stands by the bench). Without growsAt it stays a baby",
+        "properties": {
+          "appearAt": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 30,
+            "description": "Second the baby appears"
+          },
+          "growsAt": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 30,
+            "description": "Second the baby becomes a child (at least 0.4 s after appearAt); 0 or absent = stays a baby"
+          }
+        }
+      },
+      "drop": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 300,
+        "description": "Pixels to move the picture and the caption down to fill the 9:16 frame (the caption then enters the subtitle band: only for videos without subtitles); default 0"
+      }
+    }
+  },
+  "cues": []
+}

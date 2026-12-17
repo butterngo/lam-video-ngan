@@ -1,0 +1,8 @@
+{
+  "title": "Thiếu và có *ontology*",
+  "before": { "head": "Thiếu nó", "items": [
+    { "text": "Mỗi phòng một con số" }, { "text": "AI phải đoán nghĩa" }, { "text": "Agent sửa thẳng database" } ] },
+  "after": { "head": "Có nó", "items": [
+    { "text": "AI hiểu đúng nghĩa" }, { "text": "Chỉ gọi việc được phép" }, { "text": "Mọi thao tác được ghi lại" } ] },
+  "source": "Nguồn: hướng dẫn ontology doanh nghiệp, ví dụ giả định"
+}

@@ -1,0 +1,46 @@
+{
+  "id": "before-after",
+  "version": "1.0.0",
+  "title": "Trước và sau",
+  "whenToUse": "Two stacked panels, 2-4 short points each, with a cross list (before) and a tick list (after)",
+  "from": "drafts/hyperframes-test/ontology/build.py S5 (bpanel)",
+  "webgl": false,
+  "minSec": 5,
+  "maxSec": 15,
+  "sampleSec": 10,
+  "renderSecPer10s": 16,
+  "params": {
+    "type": "object",
+    "required": ["title", "before", "after"],
+    "additionalProperties": false,
+    "properties": {
+      "title": { "type": "string", "maxLength": 36, "description": "*word* = accent colour" },
+      "before": {
+        "type": "object", "required": ["head", "items"], "additionalProperties": false,
+        "properties": {
+          "head": { "type": "string", "maxLength": 14 },
+          "items": {
+            "type": "array", "minItems": 2, "maxItems": 4,
+            "items": { "type": "object", "required": ["text"], "additionalProperties": false,
+              "properties": { "text": { "type": "string", "maxLength": 26 }, "cue": { "type": "string", "maxLength": 24, "description": "spoken word that shows the point; default text" } } }
+          }
+        }
+      },
+      "after": {
+        "type": "object", "required": ["head", "items"], "additionalProperties": false,
+        "properties": {
+          "head": { "type": "string", "maxLength": 14 },
+          "items": {
+            "type": "array", "minItems": 2, "maxItems": 4,
+            "items": { "type": "object", "required": ["text"], "additionalProperties": false,
+              "properties": { "text": { "type": "string", "maxLength": 26 }, "cue": { "type": "string", "maxLength": 24, "description": "spoken word that shows the point; default text" } } }
+          }
+        }
+      },
+      "beforeTone": { "type": "string", "enum": ["red", "accent", "purple", "blue", "muted"], "description": "default red" },
+      "afterTone": { "type": "string", "enum": ["green", "accent", "blue", "purple"], "description": "default green" },
+      "source": { "type": "string", "maxLength": 80 }
+    }
+  },
+  "cues": ["before.items[].cue|before.items[].text", "after.items[].cue|after.items[].text"]
+}

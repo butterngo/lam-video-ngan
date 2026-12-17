@@ -69,13 +69,22 @@ export function checkEnv(deps = {}) {
   const ffprobeOut = run(env.FFPROBE || "ffprobe", ["-version"]);
   add("ffprobe", !!ffprobeOut, ffprobeOut ?? "not found", hints.ffprobe);
 
+  // a browser for hyperframes: Chrome / Edge, or the headless Chrome that `npm run setup` downloads for Remotion
+  const chromes = [env.HYPERFRAMES_BROWSER_PATH, "C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium",
+    join(root, "node_modules", ".remotion", "chrome-headless-shell")];
+  const chrome = chromes.find((p) => p && exists(p));
+  add("Chrome (for hyperframes)", !!chrome, chrome ?? "not found", "Install Google Chrome from https://www.google.com/chrome/ , or run: npm run setup (downloads a headless Chrome)");
+
   const rootDeps = exists(join(root, "node_modules", "msedge-tts"));
   const tplDeps = exists(join(root, "template", "node_modules", "remotion"));
   add("node_modules (voice library)", rootDeps, rootDeps ? "present" : "missing", "Run: npm run setup (in the skill folder)");
   add("template/node_modules (Remotion)", tplDeps, tplDeps ? "present" : "missing", "Run: npm run setup (in the skill folder)");
+  const hfDeps = exists(join(root, "node_modules", "hyperframes"));
+  add("node_modules (hyperframes)", hfDeps, hfDeps ? "present" : "missing", "Run: npm run setup (in the skill folder)");
 
   const failed = results.filter((r) => !r.ok);
-  const needsPathRestart = failed.some((r) => !r.name.includes("node_modules"));
+  const needsPathRestart = failed.some((r) => !/node_modules|Chrome/.test(r.name));
   return { platform, ok: failed.length === 0, results, restartHint: needsPathRestart ? hints.restart : null };
 }
 

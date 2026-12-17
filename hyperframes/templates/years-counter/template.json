@@ -1,0 +1,79 @@
+{
+  "id": "years-counter",
+  "version": "1.0.0",
+  "title": "Đếm năm tháng",
+  "whenToUse": "Time passing or a milestone count (years together, days, age): a big number ticks from one value to another inside a seasons dial and hits the final value exactly on a chosen second (put that on a beat)",
+  "from": "original art (CSS + inline SVG), no third-party code",
+  "webgl": false,
+  "minSec": 2.5,
+  "maxSec": 12,
+  "sampleSec": 5,
+  "renderSecPer10s": 12,
+  "params": {
+    "type": "object",
+    "required": [
+      "to"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "title": {
+        "type": "string",
+        "maxLength": 32,
+        "description": "Line above the dial; *word* = accent colour"
+      },
+      "from": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 998,
+        "description": "Starting value (default 0)"
+      },
+      "to": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 999,
+        "description": "Final value, shown big"
+      },
+      "unit": {
+        "type": "string",
+        "maxLength": 12,
+        "description": "Label under the number, e.g. năm"
+      },
+      "caption": {
+        "type": "string",
+        "maxLength": 40,
+        "description": "Line that appears once the number lands"
+      },
+      "yearsPerTurn": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Values per full turn of the dial hand (one turn = four seasons); default 10"
+      },
+      "startAt": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 10,
+        "description": "Second the count starts (default 0.3)"
+      },
+      "momentAt": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 30,
+        "description": "Second the number lands on `to` and the burst fires: put this on a beat; 0 = 62 % of the clip"
+      },
+      "pulseSec": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 3,
+        "description": "Seconds per beat: after landing the number pulses on every beat; 0 = no pulse"
+      },
+      "drop": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 300,
+        "description": "Pixels to move the picture and the caption down to fill the 9:16 frame (the caption then enters the subtitle band: only for videos without subtitles); default 0"
+      }
+    }
+  },
+  "cues": []
+}

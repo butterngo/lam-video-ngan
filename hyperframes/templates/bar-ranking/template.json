@@ -1,0 +1,38 @@
+{
+  "id": "bar-ranking",
+  "version": "1.0.0",
+  "title": "Xếp hạng bằng thanh ngang",
+  "whenToUse": "2-8 items ranked by one number (stars, money, %); one is highlighted",
+  "from": "drafts/hyperframes-test/charts/build.py chart 1 (c1)",
+  "webgl": false,
+  "minSec": 3,
+  "maxSec": 15,
+  "sampleSec": 8,
+  "renderSecPer10s": 16,
+  "params": {
+    "type": "object",
+    "required": ["title", "rows"],
+    "additionalProperties": false,
+    "properties": {
+      "title": { "type": "string", "maxLength": 36, "description": "*word* = accent colour" },
+      "rows": {
+        "type": "array", "minItems": 2, "maxItems": 8,
+        "items": {
+          "type": "object", "required": ["label", "value"], "additionalProperties": false,
+          "properties": {
+            "label": { "type": "string", "maxLength": 18 },
+            "value": { "type": "number", "minimum": 0 },
+            "cue": { "type": "string", "maxLength": 24, "description": "spoken word that grows this bar; default label" }
+          }
+        }
+      },
+      "prefix": { "type": "string", "maxLength": 3 },
+      "suffix": { "type": "string", "maxLength": 4 },
+      "decimals": { "type": "integer", "minimum": 0, "maximum": 2 },
+      "highlight": { "type": "integer", "minimum": 0, "maximum": 7, "description": "row index shown in the accent colour" },
+      "source": { "type": "string", "maxLength": 80 }
+    }
+  },
+  "cues": ["rows[].cue|rows[].label"],
+  "refs": [{ "index": "highlight", "lt": "rows" }]
+}

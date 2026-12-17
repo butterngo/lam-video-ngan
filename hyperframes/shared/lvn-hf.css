@@ -1,0 +1,18 @@
+/* Lam-video-ngan hyperframes kit: fonts (Be Vietnam Pro, OFL; never a system font) + theme tokens.
+   Tokens = remotion/channel/src/theme.tsx (C light, dark, black). Checked by tools/check-theme.mjs. */
+@font-face{font-family:"Be Vietnam Pro";src:url("fonts/BeVietnamPro-Medium.ttf");font-weight:500}
+@font-face{font-family:"Be Vietnam Pro";src:url("fonts/BeVietnamPro-SemiBold.ttf");font-weight:600}
+@font-face{font-family:"Be Vietnam Pro";src:url("fonts/BeVietnamPro-Bold.ttf");font-weight:700}
+@font-face{font-family:"Be Vietnam Pro";src:url("fonts/BeVietnamPro-ExtraBold.ttf");font-weight:800}
+:root{--bg1:#FFF4EA;--bg2:#FDE3CC;--ink:#1B2440;--ink2:#4A5270;--accent:#F26B1D;--paper:#FFFFFF;--blue:#2F6FDB;--green:#1E9E6A;--purple:#7B4FD6;--red:#E0413A;--track:#1B24401a}
+html[data-theme="dark"]{--bg1:#0B0D12;--bg2:#141826;--ink:#EEF2FF;--ink2:#A9B4D0;--accent:#FF8A4C;--paper:#171C29;--track:#ffffff14}
+html[data-theme="black"]{--bg1:#000000;--bg2:#000000;--ink:#EEF2FF;--ink2:#A9B4D0;--accent:#FF8A4C;--paper:#171C29;--track:#ffffff14}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg1)}
+.mhf-page{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"Be Vietnam Pro",sans-serif;color:var(--ink);background:linear-gradient(180deg,var(--bg1),var(--bg2))}
+.mhf-abs{position:absolute}
+/* stage box: all text inside x 180-900, y 244-1176 (the band 1208-1416 is the subtitle area) */
+.mhf-title{position:absolute;left:180px;top:244px;width:720px;font-size:72px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.mhf-title .acc,.acc{color:var(--accent)}
+.mhf-source{position:absolute;left:180px;top:1100px;width:720px;height:76px;font-size:28px;font-weight:500;line-height:1.2;color:var(--ink2)}
+.tone-accent{--tone:var(--accent)}.tone-blue{--tone:var(--blue)}.tone-green{--tone:var(--green)}.tone-purple{--tone:var(--purple)}.tone-red{--tone:var(--red)}.tone-muted{--tone:var(--ink2)}

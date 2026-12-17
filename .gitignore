@@ -1,5 +1,6 @@
+*.log
+models/
+my-videos/
 node_modules/
 out/
-models/
-*.log
 sensitive_information/

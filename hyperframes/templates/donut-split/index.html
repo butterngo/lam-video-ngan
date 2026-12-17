@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi" data-theme="dark" data-resolution="portrait" data-composition-variables='[
+ {"id":"title","type":"string","label":"Title (*word* = accent)","default":"Cloudflare chiếm *60%* lưu lượng"},
+ {"id":"parts","type":"string","label":"Parts: JSON array of {label,pct,tone?,cue?}, pct sums to 100","default":"[{\"label\":\"Cloudflare\",\"pct\":60},{\"label\":\"Khác\",\"pct\":40}]"},
+ {"id":"centerSub","type":"string","label":"Text under the centre number","default":""},
+ {"id":"pictogram","type":"boolean","label":"100-dot pictogram instead of the ring","default":false},
+ {"id":"source","type":"string","label":"Source line","default":""},
+ {"id":"theme","type":"enum","label":"Theme","default":"dark","options":[{"value":"light","label":"light"},{"value":"dark","label":"dark"},{"value":"black","label":"black"}]},
+ {"id":"cues","type":"string","label":"Cues: JSON {word: seconds}","default":"{}"}
+]'>
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=1080, height=1920"/>
+<link rel="stylesheet" href="shared/lvn-hf.css"/>
+<script src="shared/gsap.min.js"></script><script src="shared/lvn-hf.js"></script>
+<style>
+#viz{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.ring{fill:none;stroke-width:70}
+.seg{stroke:var(--tone)}
+.trk{stroke:var(--track)}
+.dot{fill:var(--track)}
+.dot.lit{fill:var(--tone)}
+#cn{position:absolute;left:410px;top:590px;width:260px;text-align:center;font-size:110px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--ink)}
+#cs{position:absolute;left:410px;top:710px;width:260px;text-align:center;font-size:28px;font-weight:600;line-height:1.2;color:var(--ink2)}
+.lg{position:absolute;left:180px;width:720px;height:48px;opacity:0;font-size:34px;font-weight:700;line-height:48px}
+.lg i{position:absolute;left:0;top:13px;width:22px;height:22px;border-radius:50%;background:var(--tone)}
+.lg .l{position:absolute;left:40px;max-width:480px;white-space:nowrap}
+.lg .p{position:absolute;right:0;font-weight:800;color:var(--tone);font-variant-numeric:tabular-nums}
+</style></head><body>
+<div id="root" class="mhf-page" data-composition-id="main" data-start="0" data-duration="__DUR__" data-width="1080" data-height="1920">
+<div id="title" class="mhf-title"></div>
+<svg id="viz" viewBox="0 0 1080 1920"></svg>
+<div id="cn"></div><div id="cs"></div>
+<div id="legend"></div>
+<div id="src" class="mhf-source"></div>
+</div>
+<script>
+const H=window.LvnHF, V=H.vars(["parts"]), T=H.dur(), NS="http://www.w3.org/2000/svg";
+const TONES=["accent","blue","green"];
+const title=document.getElementById("title");title.innerHTML=H.accent(V.title);H.fitBox(title,176,40);
+const src=document.getElementById("src");src.textContent=V.source;H.fitBox(src,76,28);
+const svg=document.getElementById("viz"), tl=gsap.timeline({paused:true});
+const mk=(tag,at)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);svg.appendChild(e);return e;};
+// title is on screen at frame 0 (it is the social thumbnail)
+tl.fromTo(src,{opacity:0},{opacity:1,duration:.6},.8);
+const n=V.parts.length, span=Math.min(1.4,Math.max(.4,(T-2)/n));
+const starts=[];let acc=0;V.parts.forEach(p=>{starts.push(acc);acc+=p.pct;});
+const cn=document.getElementById("cn"), cs=document.getElementById("cs");
+const CX=540, CY=660, R=185, C=2*Math.PI*R;
+if(V.pictogram){
+  // 100 dots (10 x 10, pitch 46), each part lights its share in order
+  const dots=[];for(let i=0;i<100;i++){const d=mk("circle",{cx:310+23+(i%10)*46,cy:436+23+Math.floor(i/10)*46,r:17,class:"dot"});dots.push(d);}
+  V.parts.forEach((p,i)=>{
+    const t0=Math.min(H.cue(V,p.cue||p.label,.9+i*span),T-.8);
+    const a=Math.round(starts[i]), b=Math.round(starts[i]+p.pct);
+    const tone=p.tone||TONES[i%3];
+    for(let k=a;k<b;k++){const d=dots[k];d.setAttribute("class","dot lit tone-"+tone);
+      tl.fromTo(d,{opacity:.2},{opacity:1,duration:.25},t0+(k-a)*Math.min(.02,.9/Math.max(1,b-a)));}
+  });
+  cn.style.display="none";cs.style.display="none";
+}else{
+  mk("circle",{cx:CX,cy:CY,r:R,class:"ring trk"});
+  V.parts.forEach((p,i)=>{
+    const t0=Math.min(H.cue(V,p.cue||p.label,.9+i*span),T-.8), g=Math.min(1.2,Math.max(.4,T-t0-.4));
+    const len=C*p.pct/100, tone=p.tone||TONES[i%3];
+    const s=mk("circle",{cx:CX,cy:CY,r:R,class:"ring seg tone-"+tone,transform:`rotate(-90 ${CX} ${CY})`,"stroke-dasharray":`0 ${C}`,"stroke-dashoffset":-C*starts[i]/100});
+    const o={p:0};
+    tl.to(o,{p:1,duration:g,ease:"power2.inOut",onUpdate:()=>s.setAttribute("stroke-dasharray",`${len*o.p} ${C}`)},t0);
+  });
+  const hero=V.parts[0], th=Math.min(H.cue(V,hero.cue||hero.label,.9),T-.8);
+  cn.textContent="100%";H.fit(cn,40);cs.textContent=V.centerSub;H.fitBox(cs,70,28);
+  tl.fromTo([cn,cs],{opacity:0},{opacity:1,duration:.4},th);
+  H.counter(tl,cn,hero.pct,th,Math.min(1.2,Math.max(.4,T-th-.4)),(x)=>Math.round(x)+"%");
+}
+const lg=document.getElementById("legend");
+V.parts.forEach((p,i)=>{
+  const t0=Math.min(H.cue(V,p.cue||p.label,.9+i*span),T-.8), tone=p.tone||TONES[i%3];
+  const el=document.createElement("div");el.className="lg tone-"+tone;el.style.top=(920+i*50)+"px";
+  el.innerHTML='<i></i><span class="l"></span><span class="p"></span>';
+  el.querySelector(".l").textContent=p.label;el.querySelector(".p").textContent=H.fmt(p.pct,0)+"%";
+  lg.appendChild(el);H.fit(el.querySelector(".l"),28);
+  tl.fromTo(el,{opacity:0,x:-30},{opacity:1,x:0,duration:.4,ease:"power3.out"},Math.max(0,t0-.1));
+});
+tl.to({},{duration:.01},T-.01); // timeline as long as the root duration
+window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;tl.seek(0);
+</script></body></html>

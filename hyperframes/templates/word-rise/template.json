@@ -1,0 +1,24 @@
+{
+  "id": "word-rise",
+  "version": "1.0.0",
+  "title": "Chữ hiện từng từ",
+  "whenToUse": "One short statement (a claim, a takeaway) shown big, words or letters rising in one by one; *word* = accent colour",
+  "from": "hyperframes registry components/per-word-rise (Apache-2.0)",
+  "webgl": false,
+  "minSec": 3,
+  "maxSec": 12,
+  "sampleSec": 6,
+  "renderSecPer10s": 12,
+  "params": {
+    "type": "object",
+    "required": ["text"],
+    "additionalProperties": false,
+    "properties": {
+      "kicker": { "type": "string", "maxLength": 32 },
+      "text": { "type": "string", "maxLength": 80, "description": "*word* = accent colour" },
+      "split": { "type": "string", "enum": ["word", "char"] },
+      "sub": { "type": "string", "maxLength": 70 }
+    }
+  },
+  "cues": []
+}

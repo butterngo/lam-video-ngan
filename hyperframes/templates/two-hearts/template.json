@@ -1,0 +1,53 @@
+{
+  "id": "two-hearts",
+  "version": "1.0.0",
+  "title": "Hai trái tim thành một",
+  "whenToUse": "Love, partnership or 'two become one': two small hearts drift, orbit each other and join into one heart exactly on a chosen second (put it on a beat), then the heart pulses on every beat; optional line before and after",
+  "from": "original art (inline SVG), no third-party code",
+  "webgl": false,
+  "minSec": 2.5,
+  "maxSec": 12,
+  "sampleSec": 5,
+  "renderSecPer10s": 12,
+  "params": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "title": {
+        "type": "string",
+        "maxLength": 36,
+        "description": "Line above the hearts; *word* = accent colour"
+      },
+      "caption": {
+        "type": "string",
+        "maxLength": 40,
+        "description": "Line that appears when the hearts join"
+      },
+      "joinAt": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 30,
+        "description": "Second the two hearts become one: put this on a beat; 0 = 62 % of the clip"
+      },
+      "pulseSec": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 3,
+        "description": "Seconds per beat: the hearts pulse on every beat (before and after the join, in step with joinAt); 0 = no pulse"
+      },
+      "turns": {
+        "type": "number",
+        "minimum": 0.5,
+        "maximum": 4,
+        "description": "How many times the hearts circle each other before they join (default 1.75)"
+      },
+      "drop": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 300,
+        "description": "Pixels to move the picture and the caption down to fill the 9:16 frame (the caption then enters the subtitle band: only for videos without subtitles); default 0"
+      }
+    }
+  },
+  "cues": []
+}
